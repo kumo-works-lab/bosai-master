@@ -29,6 +29,8 @@
   .mlabel.struck .old::after{transform:scaleX(1)}
   .mlabel .new{display:inline-block;color:var(--red);margin-left:6px;opacity:0;transform:translateY(4px);transition:opacity .5s ease .7s,transform .5s ease .7s}
   .mlabel.struck .new{opacity:1;transform:none}
+  .mlabel .msub{font-size:10.5px;font-weight:700;color:var(--mute);margin-left:5px}
+  .mlabel.struck .msub{display:none}
   .mpct{font-size:20px;font-weight:900;color:var(--navy)}
   .bar{height:18px;border-radius:999px;background:#fff;border:2px solid var(--navy);overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--yellow);border-right:2px solid var(--navy);transition:width .9s cubic-bezier(.3,1.3,.5,1)}
@@ -181,7 +183,7 @@
   #mNote{font-size:10.5px;color:var(--mute)}
   body.ura #mNote{color:#f7e08a}
   .bgt{display:flex;justify-content:space-between;margin:6px 0 0;font-weight:700;color:var(--navy);font-size:14px}
-  .ans.bi{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;padding:5px 12px;font-size:13.5px;margin-top:5px;line-height:1.3}
+  .ans.bi{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;padding:4px 12px;font-size:13.5px;margin-top:4px;line-height:1.3}
   .ans.bi.on{background:var(--yellow)}
   .ans.bi:disabled{opacity:.4}
   .ans.bi .cost{flex-shrink:0;font-size:12.5px}
@@ -196,11 +198,11 @@
   <div id="srcov"></div>
   <div id="meter" class="hidden">
     <div class="mrow">
-      <span class="mlabel" id="mLabel"><span class="old">防災力</span><span class="new">頭の中の備え</span></span>
+      <span class="mlabel" id="mLabel"><span class="old">防災力</span><small class="msub">クイズの点数</small><span class="new">頭の中の備え</span></span>
       <span class="mpct" id="mPct">0%</span>
     </div>
     <div class="bar"><i id="mBar"></i></div>
-    <div class="mtitle">称号：<b id="mTitle">？？</b><span id="mNote">　クイズで測れるのは、頭の中の分だけ</span></div>
+    <div class="mtitle">称号：<b id="mTitle">？？</b><span id="mNote">　？？は、家の中を確かめるまで付いたまま</span></div>
   </div>
   <main id="main"></main>
 </div>
@@ -284,7 +286,7 @@
     var prof = keepProfile && st ? st.prof : null;
     st={prof:prof, quiz:[], qi:0, right:0, wrong:[], pct:0, answers:[], dilemma:null};
     if(timerId){ clearInterval(timerId); timerId=null; }
-    document.body.classList.remove("ura"); document.body.classList.remove("bgtm"); var mn=document.getElementById("mNote"); if(mn) mn.textContent="　クイズで測れるのは、頭の中の分だけ";
+    document.body.classList.remove("ura"); document.body.classList.remove("bgtm"); var mn=document.getElementById("mNote"); if(mn) mn.textContent="　？？は、家の中を確かめるまで付いたまま";
     var l=document.getElementById("mLabel"); if(l) l.classList.remove("struck");
   }
   var $main=document.getElementById("main"), $meter=document.getElementById("meter");
@@ -380,13 +382,13 @@
     var W={count:3,judge:2,know:1}, sum=0; list.forEach(function(q){ sum+=W[q.kind]; });
     var fl=0; list.forEach(function(q){ var x=W[q.kind]*100/sum; q.pts=Math.floor(x); q.rem=x-q.pts; fl+=q.pts; });
     list.slice().sort(function(a,b){return b.rem-a.rem;}).slice(0,100-fl).forEach(function(q){ q.pts++; });
-    st.quiz=list; st.qi=0; st.right=0; st.pct=0; st.wrong=[]; st.got={}; st.budget=null; st.tonight=null;
+    st.quiz=list; st.qi=0; st.right=0; st.pct=0; st.wrong=[]; st.got={}; st.budget=null; st.tonight=null; st.checked=0;
     $meter.classList.remove("hidden"); setMeter(false); renderQuiz();
   }
 
   function renderQuiz(){
     var q=st.quiz[st.qi];
-    var h='<div class="progress">クイズ</div><div class="qcard"><div class="qt">'+q.q+'</div><div class="answers">';
+    var h='<div class="progress">'+(st.qi+1)+'問目 / 全'+st.quiz.length+'問</div><div class="qcard"><div class="qt">'+q.q+'</div><div class="answers">';
     q.opts.forEach(function(o,k){ h+='<button class="ans" data-k="'+k+'">'+o+'</button>'; });
     show(h+'</div><div id="qr"></div></div>');
     var btns=document.querySelectorAll(".ans");
@@ -450,14 +452,14 @@
     var p=st.pct, h;
     if(p<70 && !retried){
       h='<div class="over"><div class="c1">最低限の確認まで、あと少し</div><div class="c2">防災力 '+p+'%<br>称号：<b>'+titleFor(p)+'</b></div></div>'+
-        '<p class="hint">まちがえた問題を、解説を読んでから解き直しましょう。解き直した分も、防災力に入ります。</p>'+
+        '<p class="hint">まちがえた問題を、もう一度解いてみましょう。解き直した分は%には入らず、「確認済み」として数えます。</p>'+
         '<button class="next" id="rt">解き直す</button>';
       show(h); st.rq=st.wrong.slice(); st.ri=0;
       document.getElementById("rt").onclick=function(){ renderRetry(); };
       return;
     }
     confetti(p>=90?70:40); fanfare(true);
-    h='<div class="clear"><div class="c1">'+(p>=70?'最低限の確認、できました':'解き直しました')+'</div><div class="c2">防災力 '+p+'%<br>称号：<b>'+titleFor(p)+'</b></div></div>'+shareBlock()+reviewBlock()+
+    h='<div class="clear"><div class="c1">'+(p>=70?'最低限の確認、できました':'解き直しました')+'</div><div class="c2">防災力 '+p+'%'+(st.checked?'<br><small>＋解き直しで確認済み '+st.checked+'問</small>':'')+'<br>称号：<b>'+titleFor(p)+'</b></div></div>'+shareBlock()+reviewBlock()+
       '<button class="next" id="nx">次へ</button><button class="sub" id="top">最初から</button>';
     show(h); bindShare(); bindReview();
     document.getElementById("nx").onclick=renderBudget;
@@ -467,9 +469,10 @@
   function renderRetry(){
     if(st.ri>=st.rq.length){ renderResult(true); return; }
     var w=st.rq[st.ri], q=st.quiz[w.idx];
-    var idx=q.opts.map(function(_,i){return i;}); for(var j=idx.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=idx[j];idx[j]=idx[r];idx[r]=t;}
+    var idx=q.opts.map(function(_,i){return i;}).filter(function(i){ return q.opts[i]!==w.mine; });
+    for(var j=idx.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=idx[j];idx[j]=idx[r];idx[r]=t;}
     var opts=idx.map(function(i){return q.opts[i];}), ans=idx.indexOf(q.a);
-    var h='<div class="progress">解き直し '+(st.ri+1)+' / '+st.rq.length+'</div><div class="qcard"><div class="qn">解説</div><p class="more" style="margin-top:0">'+q.note+(q.more?'<br>'+q.more:'')+'</p><div class="qt" style="margin-top:10px">'+q.q+'</div><div class="answers">';
+    var h='<div class="progress">解き直し '+(st.ri+1)+' / '+st.rq.length+'</div><div class="qcard"><div class="qn">前に選んだ「'+w.mine+'」は、ちがいました。</div><div class="qt" style="margin-top:6px">'+q.q+'</div><div class="answers">';
     opts.forEach(function(o,k){ h+='<button class="ans" data-k="'+k+'">'+o+'</button>'; });
     show(h+'</div><div id="qr"></div></div>');
     var btns=document.querySelectorAll(".ans");
@@ -478,8 +481,8 @@
       var ok=(+b.getAttribute("data-k")===ans);
       Array.prototype.forEach.call(btns,function(x){ x.disabled=true; x.classList.add(+x.getAttribute("data-k")===ans?"ok":"ng"); if(+x.getAttribute("data-k")!==ans && x!==b) x.classList.add("hide"); });
       if(!ok){ b.classList.remove("ng"); b.classList.add("mine"); }
-      if(ok && !st.got[w.idx]){ st.got[w.idx]=1; st.pct+=q.pts; setMeter(true); confetti(10); fanfare(false); }
-      qr.innerHTML='<p class="gain"'+(ok?'':' style="color:#c0533f"')+'>'+(ok?'正解！ +'+q.pts+'%':'正解は、黄色の答え。')+'</p><button class="next" id="nx">'+(st.ri===st.rq.length-1?'結果を見る':'次へ')+'</button>';
+      if(ok){ st.checked=(st.checked||0)+1; fanfare(false); }
+      qr.innerHTML='<p class="gain"'+(ok?'':' style="color:#c0533f"')+'>'+(ok?'正解！ 確認済み':'正解は、黄色の答え。')+'<small>'+q.note+(q.more?'<br>'+q.more:'')+'</small></p><button class="next" id="nx">'+(st.ri===st.rq.length-1?'結果を見る':'次へ')+'</button>';
       document.getElementById("nx").onclick=function(){ st.ri++; renderRetry(); };
     };});
   }
@@ -624,7 +627,7 @@
   function renderEnd(){
     var n=st.prof.people;
     var h='<section class="reveal"><div class="list"><ul>'+
-      '<li><span>防災クイズ</span><span>防災力 '+st.pct+'%</span></li></ul></div>'+
+      '<li><span>防災クイズ</span><span>防災力 '+st.pct+'%'+(st.checked?'<br><small>＋確認済み '+st.checked+'問</small>':'')+'</span></li></ul></div>'+
       '<div class="list"><div class="lh">あなたの家（'+(n===5?'5人以上':n+'人')+'）</div><ul>';
     st.answers.forEach(function(a){ h+='<li class="'+(a.ok?'':'yet')+'"><span>'+a.q.label+'</span><span>'+a.text+'</span></li>'; });
     h+='<li class="neutral"><span>隣の人に水を</span><span>'+st.dilemma+'</span></li></ul></div>';
