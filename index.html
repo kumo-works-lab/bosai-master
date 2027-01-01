@@ -166,8 +166,8 @@
   .mtag{font-size:10.5px}
   body.ura .sharebox{color:#f6efdf;background:rgba(255,255,255,.08);border-color:rgba(246,239,223,.4)}
   body.ura a.share.xbtn{background:#f7e08a;color:#1f3355}
-  #mute{position:fixed;top:6px;right:6px;z-index:40;font:inherit;font-size:11px;padding:4px 9px;border-radius:999px;border:1.5px solid var(--navy);background:#fff;color:var(--navy)}
-  #meter{padding-right:64px}
+  #mute{position:fixed;top:6px;right:6px;z-index:40;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--navy);background:#fff;color:var(--navy)}
+  #meter{padding-right:44px}
   body.ura .srcbtn{color:#cfd6e4}
   .srcbtn{margin-top:10px;background:none;border:none;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline}
   #srcov{display:none;position:fixed;inset:0;z-index:50;background:var(--kinari);overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -177,11 +177,12 @@
   #srcov ul{list-style:none;padding:0;margin:10px 0}
   #srcov li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.5}
   #srcov li .st{color:var(--ink)} #srcov li a{color:var(--navy);font-weight:700;text-align:right;flex-shrink:0;max-width:45%}
+  body.ura #mute{background:#2b4168;color:#f6efdf;border-color:#f6efdf}
 </style>
 </head>
 <body>
 <div id="app">
-  <button id="mute" type="button">音：オン</button>
+  <button id="mute" type="button" aria-label="音を消す"></button>
   <div id="srcov"></div>
   <div id="meter" class="hidden">
     <div class="mrow">
@@ -295,7 +296,7 @@
   }
   var actx=null;
   var muted=false; try{ muted=localStorage.getItem("bm_mute")==="1"; }catch(e){}
-  function paintMute(){ var b=document.getElementById("mute"); if(b){ b.textContent=muted?"音：オフ":"音：オン"; b.setAttribute("aria-pressed",muted?"true":"false"); } }
+  function paintMute(){ var b=document.getElementById("mute"); if(b){ b.innerHTML=muted?'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; b.setAttribute("aria-label",muted?"音を出す":"音を消す"); b.setAttribute("aria-pressed",muted?"true":"false"); } }
   function fanfare(big){
     try{
       if(muted) return; var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
@@ -318,7 +319,7 @@
       '<h1>防災<span class="q">？？</span>マスター</h1>'+
       '<p class="lead">あなたの家に合わせた防災クイズ。<br>7割でクリア。<br>クイズは3分。</p>'+
       '<button class="next" id="go">はじめる</button>'+
-      '<p class="note">音が鳴ります（右上で消せます）</p><button class="srcbtn" id="src0">出典一覧</button></section>');
+      '<p class="note">音が鳴ります（右上のスピーカーで消せます）</p></section>');
     document.getElementById("go").onclick=function(){ reset(false); renderProfile(0); };
   }
 
@@ -341,7 +342,7 @@
 
   function openSources(){
     var o=document.getElementById("srcov");
-    var h='<div class="srcin"><div class="srch">出典一覧</div><p class="srcp">問題と解説は、次のページをもとに作りました（2027年1月1日に確認）。</p><ul>';
+    var h='<div class="srcin"><div class="srch">出典一覧</div><p class="srcp">問題と解説は、次のページをもとに作りました（2026年12月〜2027年1月に確認）。</p><ul>';
     SOURCES.forEach(function(x){ h+='<li><span class="st">'+x[0]+'</span><a href="'+x[2]+'" target="_blank" rel="noopener">'+x[1]+'</a></li>'; });
     o.innerHTML=h+'</ul><button class="next" id="srcx">閉じる</button></div>'; o.style.display="block"; o.scrollTop=0;
     document.getElementById("srcx").onclick=function(){ o.style.display="none"; };
