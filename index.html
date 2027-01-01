@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kumo-works-lab.github.io/bosai-master/">
 <meta property="og:title" content="防災？？マスター">
-<meta property="og:description" content="あなたの家に合わせた防災クイズ。3分。9割をこえると、何かが起きる……？">
+<meta property="og:description" content="あなたの家に合わせた防災クイズ。3分。9割とると、何かが起きる……？">
 <meta property="og:image" content="https://kumo-works-lab.github.io/bosai-master/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -93,7 +93,7 @@
   .start .lead{font-size:16px;line-height:1.9;margin-bottom:28px}
   .start .note{font-size:12px;color:var(--mute);margin-top:16px}
 
-  .conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:3px;z-index:1;pointer-events:none;animation:fall 1.6s ease-in forwards}
+  .conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:3px;z-index:30;pointer-events:none;animation:fall 1.6s ease-in forwards}
   @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
   .fade{animation:fadein .35s ease}
   @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -164,14 +164,15 @@
   .more{font-size:13px;line-height:1.6;padding:8px 10px;margin-top:6px}
   .qcard .next{margin-top:12px;padding:13px}
   .mtag{font-size:10.5px}
-  #main,.qcard,.clear,.over,.reveal{position:relative;z-index:2}
+  body.ura .sharebox{color:#f6efdf;background:rgba(255,255,255,.08);border-color:rgba(246,239,223,.4)}
+  body.ura a.share.xbtn{background:#f7e08a;color:#1f3355}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="meter" class="hidden">
     <div class="mrow">
-      <span class="mlabel" id="mLabel"><span class="old">防災力</span><span class="new">備えた気</span></span>
+      <span class="mlabel" id="mLabel"><span class="old">防災力</span><span class="new">知っている力</span></span>
       <span class="mpct" id="mPct">0%</span>
     </div>
     <div class="bar"><i id="mBar"></i></div>
@@ -215,14 +216,14 @@
     ]},
     {id:"避難", vars:[
       function(){ return {set:"避難先", q:"「避難指示」が出た。避難先として考えてよいのは？", opts:["指定された避難所だけ","安全な親戚や知人の家も含まれる","役所が決めた場所なら、どこでも安全","自宅の1階"], a:1, note:"避難先は小中学校や公民館だけではない。安全な親戚・知人宅も考えられる（内閣府・消防庁）。", more:"避難は「難を避ける」こと。どこが安全かは、ハザードマップで家の場所を見て決める。", line:"避難先は避難所だけではない"}; },
-      function(){ return {set:"避難先", q:"警戒レベル5「緊急安全確保」について、正しいのは？", opts:["必ず出るので、出てから避難すればよい","必ず出るとは限らない。レベル4までに避難する","高齢者など、時間のかかる人だけが避難する段階","大雨警報と同じ段階"], a:1, note:"レベル5はすでに災害が起きているか、差し迫っている状態。必ず出るとは限らない（首相官邸）。", more:"レベル4（避難指示）で、危ない場所にいる人は全員避難する。", line:"レベル5を待たず、レベル4までに避難"}; },
+      function(){ return {set:"避難先", q:"警戒レベル3「高齢者等避難」。このとき危ない場所から避難するのは？", opts:["65歳以上の人だけ","避難に時間がかかる人と、その支援者","対象地域の全員","まだ誰も避難しない。準備だけ"], a:1, note:"高齢の人、障がいのある人、妊産婦、乳幼児連れなど、避難に時間がかかる人と支援者。ほかの人は準備をする（首相官邸）。", more:"レベル4（避難指示）では、対象地域の全員が危ない場所から避難する。", line:"レベル3で、時間がかかる人は避難を始める"}; },
       function(){ return {set:"地図", q:"川の洪水の浸水想定には「想定最大規模」と「計画規模」の雨がある。雨が大きいのはどっち？", opts:["想定最大規模","計画規模","どちらも同じ大きさ","川によって逆になる"], a:0, note:"想定最大規模は、計画規模を上回る「想定しうる最大規模」の雨（国土交通省の手引き）。", more:"計画規模は、川の整備計画のもとになる雨。ハザードマップを見るときは、どちらの想定の地図かを確かめる。", line:"浸水想定は想定最大規模と計画規模"}; }
     ]}
   ];
   var BY_HOUSE={
     house:[
       {q:"一戸建ての台所で料理中に大きな地震。火はどうする？", opts:["揺れている間にすぐ消しに行く","揺れがおさまってから、火とガス栓を確かめる","まず鍋にふたをしに行く","揺れている間に、ガスの元栓を閉めに行く"], a:1, note:"都市ガスは、震度5相当以上の揺れでメーター（マイコンメーター）が自動で止める（経済産業省）。揺れがおさまったら、念のため火を確かめ、ガス栓も閉める（消防庁）。", more:"ガスが止まったあとは、ガスのにおいがしないか確かめてから、メーターの復帰ボタンを押す。"},
-      {q:"地震のあと、自宅に赤い紙（応急危険度判定）が貼られた。意味は？", opts:["調査済み。住んでよい","危険。立ち入りは危ない","要注意。入るときは気をつける","被害の程度が「全壊」と認められた"], a:1, note:"赤は「危険」、黄は「要注意」、緑は「調査済」。", more:"この判定は、余震で建物が倒れたり物が落ちたりする危なさを見るもの。"}
+      function(){ var c=[["赤",1],["黄",2],["緑",0]][Math.floor(Math.random()*3)]; return {q:"地震のあと、自宅に"+c[0]+"い紙（応急危険度判定）が貼られた。意味は？".replace("黄い","黄色い").replace("緑い","緑の"), opts:["調査済み。使ってよい","危険。立ち入りは危ない","要注意。入るときは十分気をつける","被害の程度が「全壊」と認められた"], a:c[1], note:"赤は「危険」、黄は「要注意」、緑は「調査済」（神奈川県）。", more:"余震で建物が倒れたり、物が落ちたりする危なさを見る判定。罹災証明のための調査とは別。"}; }
     ],
     low:[
       {q:"マンションで地震。エレベーターが止まり、閉じ込められた。まずすることは？", opts:["扉を手で開けて出る","全部の階のボタンと非常呼び出しボタンを押す","1階のボタンだけを押し続ける","動かずに、誰かが気づくのを待つ"], a:1, note:"全部の階のボタンと非常呼び出しボタンを押し、落ち着いて救助を待つ。", more:"無理に扉を開けたり、自分で外に出ようとしたりしない。"},
@@ -246,7 +247,7 @@
   var DEFAULT_LINES={"水":"飲み水は1人1日3L","トイレ":"トイレは1人1日5回","食":"食べ物は最低3日分〜1週間分","家具":"地震のけがの3〜5割は家具","連絡":"災害用伝言ダイヤルは171","ブレーカー":"避難するときはブレーカーを落とす","避難先":"避難先は避難所だけではない","地図":"ハザードマップは想定の一つ"};
   var TOTAL=10;
 
-  function titleFor(p){ if(p>=90) return "防災ものしり博士"; if(p>=80) return "防災ものしり博士候補"; if(p>=70) return "防災ものしり名人"; return "？？"; }
+  function titleFor(p){ if(p>=90) return "防災ものしり博士"; if(p>=80) return "防災ものしり博士候補"; if(p>=70) return "防災ものしり名人"; if(p>=50) return "防災ものしり"; if(p>=30) return "防災見習い"; if(p>=10) return "防災ビギナー"; return "？？"; }
 
   var st;
   function reset(keepProfile){
@@ -261,7 +262,8 @@
   function setMeter(bump){
     document.getElementById("mPct").textContent=st.pct+"%";
     var b=document.getElementById("mBar"); b.style.width=st.pct+"%"; b.classList.toggle("full",st.pct>=100);
-    document.getElementById("mTitle").textContent=titleFor(st.pct);
+    var mt=document.getElementById("mTitle"), nt=titleFor(st.pct);
+    if(mt.textContent!==nt){ mt.textContent=nt; if(bump){ mt.classList.remove("bump"); void mt.offsetWidth; mt.classList.add("bump"); } }
     if(bump){ var e=document.getElementById("mPct"); e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
   }
   function show(h){ document.querySelectorAll('.conf').forEach(function(c){c.remove();}); $main.innerHTML='<div class="fade">'+h+'</div>'; window.scrollTo(0,0); }
@@ -326,7 +328,7 @@
     var n=st.prof.people, who=(n===1?"あなたは一人暮らし":"あなたの家は"+(n===5?"5人以上（5人で計算）":n+"人")), list=[];
     st.lines={}; for(var k in DEFAULT_LINES) st.lines[k]=DEFAULT_LINES[k];
     TOPICS.forEach(function(t){ var q=pick(t.vars)(n,who); st.lines[q.set||t.id]=q.line; list.push(q); });
-    BY_HOUSE[st.prof.house].forEach(function(q){ list.push(q); });
+    BY_HOUSE[st.prof.house].forEach(function(q){ list.push(typeof q==="function"?q():q); });
     list.push(pick(BY_SNOW[st.prof.snow]));
     for(var j=list.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=list[j];list[j]=list[r];list[r]=t;}
     list=list.map(function(q){ var idx=q.opts.map(function(_,i){return i;}); for(var j=idx.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=idx[j];idx[j]=idx[r];idx[r]=t;}
@@ -351,7 +353,7 @@
       if(ok){ st.right++; st.pct=st.right*10; setMeter(true); confetti(14); fanfare(false); }
       else { st.wrong.push({q:q.q, mine:q.opts[+b.getAttribute("data-k")], ans:q.opts[q.a], note:q.note, more:q.more}); }
       var last=(st.qi===TOTAL-1);
-      qr.innerHTML=(ok?'<p class="gain">正解！ 防災力アップ<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>':'<p class="gain" style="color:#c0533f">ざんねん。<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>')+
+      qr.innerHTML=(ok?'<p class="gain">正解！<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>':'<p class="gain" style="color:#c0533f">ざんねん。<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>')+
         '<button class="next" id="nx">'+(last?'結果を見る':'次の問題')+'</button>';
       document.getElementById("nx").onclick=function(){ if(last) renderResult(); else { st.qi++; renderQuiz(); } };
     };});
@@ -522,7 +524,7 @@
       '<div class="list"><div class="lh">あなたの家（'+(n===5?'5人以上':n+'人')+'）</div><ul>';
     st.answers.forEach(function(a){ h+='<li class="'+(a.ok?'':'yet')+'"><span>'+a.q.label+'</span><span>'+a.text+'</span></li>'; });
     h+='<li class="neutral"><span>隣の人に水を</span><span>'+st.dilemma+'</span></li></ul></div>';
-    h+='<p class="closing" id="cl" style="opacity:0;transition:opacity .6s ease">クイズの防災力は、'+st.pct+'%。<br>でも、上がっていたのは、備えた気だった。<br>家の答えは、家の中にある。<br><br><span class="hl">'+lastQuestion()+'</span></p>'+
+    h+='<p class="closing" id="cl" style="opacity:0;transition:opacity .6s ease">クイズの防災力は、'+st.pct+'%。<br>でもそれは、知っている力だった。<br>家の備えは、家の中で確かめた分だけ。<br><br><span class="hl">'+lastQuestion()+'</span></p>'+
       '<div id="endshare" style="opacity:0;transition:opacity .6s ease">'+shareBlock()+'</div><button class="next" id="again" style="opacity:0;transition:opacity .6s ease">もう一度</button></section>';
     show(h);
     setTimeout(function(){ document.getElementById("mLabel").classList.add("struck"); },400);
