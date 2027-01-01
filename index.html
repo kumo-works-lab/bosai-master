@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防災？？マスター（試作v14）</title>
+<style>
+  :root{--kinari:#f6efdf;--kinari2:#efe5cf;--navy:#1f3355;--yellow:#f7e08a;--yellow2:#fbefc0;--ink:#26314a;--mute:#6b7388;--line:#d9ccb0;--red:#c0533f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--kinari);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  body{min-height:100vh;display:flex;justify-content:center}
+  #app{width:100%;max-width:480px;min-height:100vh;padding:0 16px 32px;position:relative;overflow:hidden}
+  button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+  /* 防災力メーター */
+  #meter{position:sticky;top:0;z-index:5;background:var(--kinari);padding:12px 0 12px;border-bottom:2px dashed var(--line)}
+  #meter.hidden{display:none}
+  .mrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px}
+  .mlabel{font-size:15px;font-weight:900;color:var(--navy);position:relative;white-space:nowrap}
+  .mlabel .old{position:relative;display:inline-block}
+  .mlabel .old::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:3px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+  .mlabel.struck .old::after{transform:scaleX(1)}
+  .mlabel .new{display:inline-block;color:var(--red);margin-left:6px;opacity:0;transform:translateY(4px);transition:opacity .5s ease .7s,transform .5s ease .7s}
+  .mlabel.struck .new{opacity:1;transform:none}
+  .mpct{font-size:20px;font-weight:900;color:var(--navy)}
+  .bar{height:18px;border-radius:999px;background:#fff;border:2px solid var(--navy);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--yellow);border-right:2px solid var(--navy);transition:width .9s cubic-bezier(.3,1.3,.5,1)}
+  .bar i.full{border-right:none}
+  .mtitle{font-size:12px;color:var(--mute);margin-top:6px}
+  .mtitle b{color:var(--navy)}
+  .bump{animation:bump .5s ease}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+  .progress{margin:14px 0 8px;font-size:13px;color:var(--mute)}
+  .ask{font-size:17px;line-height:1.75;font-weight:600;margin-bottom:14px}
+
+  /* 画面内の「スマホの中身」 */
+  .feed{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:16px}
+  .feed .who{font-size:12px;color:var(--mute);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .feed .av{width:22px;height:22px;border-radius:50%;background:var(--navy);display:inline-block}
+  .feed .body{font-size:15.5px;line-height:1.7}
+  .feed .body b{color:var(--navy)}
+  .feed .meta{font-size:12.5px;color:var(--mute);margin-top:8px}
+  .shop{display:flex;gap:12px;align-items:center}
+  .shop svg{flex:0 0 84px}
+  .shop .pn{font-size:15.5px;font-weight:700;line-height:1.5}
+  .shop .pr{font-size:13px;color:var(--mute);margin-top:4px}
+  .stars{color:#d9a400;letter-spacing:1px}
+
+  .bigbtn{display:block;width:100%;padding:18px;border-radius:20px;border:3px solid var(--navy);background:var(--navy);color:#fff;font-size:18px;font-weight:900;box-shadow:0 5px 0 #13223b}
+  .bigbtn:active{transform:translateY(2px);box-shadow:0 3px 0 #13223b}
+  .bigbtn.done{background:var(--yellow);color:var(--navy);box-shadow:0 5px 0 #b9a65a}
+  .gain{margin-top:14px;text-align:center;font-weight:900;color:var(--navy);font-size:18px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+  .gain small{display:block;font-size:13px;color:var(--mute);font-weight:700;margin-top:4px}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+  .next{display:block;width:100%;margin-top:18px;padding:15px;border-radius:999px;border:none;background:var(--navy);color:#fff;font-size:16px;font-weight:700;box-shadow:0 5px 0 #13223b}
+  .next:active{transform:translateY(2px);box-shadow:0 3px 0 #13223b}
+
+  .clear{background:var(--yellow2);border:3px solid var(--navy);border-radius:22px;padding:22px 16px;text-align:center;margin:8px 0}
+  .clear .c1{font-size:26px;font-weight:900;color:var(--navy);letter-spacing:.05em}
+  .clear .c2{font-size:15px;margin-top:8px;line-height:1.7}
+  .clear .c2 b{font-size:18px;color:var(--navy)}
+
+  /* 家の確認 */
+  .qcard{background:#fff;border:2px solid var(--navy);border-radius:22px;padding:20px 16px;margin:8px 0}
+  .qcard .qn{font-size:12px;color:var(--mute);margin-bottom:6px}
+  .qcard .qt{font-size:18px;font-weight:700;line-height:1.6;color:var(--navy)}
+  .answers{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .ans{width:100%;padding:15px;border-radius:16px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-size:16px;font-weight:700}
+  .ans:active{background:var(--kinari2)}
+  .home-intro{font-size:17px;font-weight:700;line-height:1.8;margin:6px 0 4px}
+
+  /* 締め */
+  .reveal{margin-top:6px}
+  .list{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0}
+  .list li{list-style:none;font-size:14.5px;line-height:1.6;padding:6px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px}
+  .list li:last-child{border-bottom:none}
+  .list li span:last-child{font-weight:700;color:var(--navy);white-space:nowrap}
+  .list li.unk span:last-child{color:var(--red)}
+  .closing{font-size:17px;line-height:2;margin:18px 4px 6px;font-weight:600}
+  .closing .hl{background:var(--yellow);border-radius:6px;padding:0 3px}
+
+  .start{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 4px}
+  .start h1{font-size:34px;color:var(--navy);letter-spacing:.04em;margin:18px 0 14px;line-height:1.3}
+  .start h1 .q{background:var(--yellow);border-radius:10px;padding:0 4px}
+  .start .lead{font-size:16px;line-height:1.9;margin-bottom:28px}
+  .start .note{font-size:12px;color:var(--mute);margin-top:16px}
+
+  .conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:3px;z-index:20;pointer-events:none;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+  .fade{animation:fadein .35s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.conf{display:none}.gain,.bump,.fade{animation:none}.bar i{transition:none}}
+  body.ura,body.ura #meter{background:#1f3355;transition:background .8s ease}
+  body.ura{color:#f6efdf}
+  body.ura #meter{border-bottom-color:#3b5482}
+  body.ura .mlabel,body.ura .mpct,body.ura .mtitle b{color:#f6efdf}
+  body.ura .mtitle,body.ura .progress{color:#b9c3d6}
+  body.ura .bar{border-color:#f6efdf}
+  body.ura .home-intro,body.ura .closing{color:#f6efdf}
+  body.ura .closing .hl{color:#1f3355}
+  body.ura .next{background:#f7e08a;color:#1f3355;box-shadow:0 5px 0 #b9a65a}
+  body.ura .list{background:#2a4068;border-color:#3b5482}
+  body.ura .list li{border-bottom-color:#3b5482}
+  body.ura .list li span:last-child{color:#f7e08a}
+  body.ura .list li.unk span:last-child{color:#ff9e8a}
+  body.ura .mlabel .new{color:#ff9e8a}
+  body.ura .mlabel .old::after{background:#ff9e8a}
+  .ura-start{padding-top:30px}
+  .ura-tag{display:inline-block;background:#f7e08a;color:#1f3355;font-weight:900;border-radius:999px;padding:4px 14px;font-size:14px;margin-bottom:12px;letter-spacing:.1em}
+  .list .lh{font-size:12px;color:var(--mute);margin-bottom:4px}
+  .list li.yet span:last-child{color:var(--mute);font-weight:700}
+  body.ura .list .lh{color:#b9c3d6}
+  body.ura .list li.yet span:last-child{color:#d6dceb}
+  .qn{line-height:1.5}
+  .ans.ok{background:#f7e08a!important;opacity:1!important}
+  .ans.ng{opacity:.45}
+  .peek{display:block;margin:12px auto 0;background:none;border:none;color:var(--mute);font-size:14px;text-decoration:underline}
+  .peeknote{font-size:13.5px;color:var(--mute);text-align:center;margin-top:8px}
+  .share{display:block;width:100%;margin-top:12px;padding:13px;border-radius:999px;border:3px solid var(--navy);background:#fff;color:var(--navy);font-size:15px;font-weight:700}
+  .sharebox{margin-top:10px;background:#fff;border:2px dashed var(--line);border-radius:14px;padding:10px;font-size:13px;white-space:pre-wrap;user-select:all}
+  .hint{text-align:center;font-size:14px;color:var(--mute);margin-top:16px}
+  .over{background:#fff;border:3px solid var(--navy);border-radius:22px;padding:22px 16px;text-align:center;margin:8px 0}
+  .over .c1{font-size:24px;font-weight:900;color:var(--navy)}
+  .over .c2{font-size:15px;margin-top:8px;line-height:1.7}
+  .sub{display:block;width:100%;margin-top:10px;padding:12px;border-radius:999px;border:none;background:none;color:var(--mute);font-size:14px;text-decoration:underline}
+  .neutral span:last-child{color:var(--ink)!important;font-weight:700}
+  body.ura .neutral span:last-child{color:#f6efdf!important}
+  .ans.mine{border:3px solid #c0533f!important;color:#c0533f!important;opacity:1!important;background:#fff!important}
+  .mtag{display:block;font-size:11px;font-weight:900;margin-bottom:2px;color:#c0533f}
+  .mtag.oktag{color:#1f3355}
+  .more{font-size:13.5px;line-height:1.7;color:var(--ink);text-align:left;margin-top:8px;background:var(--kinari);border-radius:12px;padding:10px 12px}
+  .rv{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6}
+  .rvq{font-weight:700;color:var(--navy);margin-bottom:6px}
+  .rvm{color:#c0533f;font-weight:700}
+  .rva{color:var(--navy);font-weight:700}
+  .rvn{color:var(--ink);margin-top:6px;font-size:13.5px}
+  .count{font-size:64px;font-weight:900;color:var(--navy);text-align:center;margin:12px 0 8px;font-variant-numeric:tabular-nums}
+  .qcard.mission .ura-tag{display:inline-block}
+  a.share{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+  a.share.xbtn{background:#1f3355;color:#fff}
+  /* v14: スクロールを減らす詰めた表示 */
+  #meter{padding:8px 0 8px}
+  .mrow{margin-bottom:4px}
+  .mlabel{font-size:14px}.mpct{font-size:18px}
+  .bar{height:14px}
+  .mtitle{margin-top:4px;font-size:11.5px}
+  .progress{margin:8px 0 6px}
+  .qcard{padding:14px 14px 16px;margin:4px 0}
+  .qcard .qt{font-size:16.5px;line-height:1.55}
+  .qcard .qn{margin-bottom:4px}
+  .answers{gap:8px;margin-top:12px}
+  .ans{padding:11px 12px;font-size:15px;border-radius:14px}
+  .ans.hide{display:none}
+  .gain{margin-top:10px;font-size:16px}
+  .gain small{font-size:12.5px;line-height:1.55}
+  .more{font-size:13px;line-height:1.6;padding:8px 10px;margin-top:6px}
+  .qcard .next{margin-top:12px;padding:13px}
+  .mtag{font-size:10.5px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="meter" class="hidden">
+    <div class="mrow">
+      <span class="mlabel" id="mLabel"><span class="old">防災力</span><span class="new">備えた気</span></span>
+      <span class="mpct" id="mPct">0%</span>
+    </div>
+    <div class="bar"><i id="mBar"></i></div>
+    <div class="mtitle">称号：<b id="mTitle">？？</b></div>
+  </div>
+  <main id="main"></main>
+</div>
+<script>
+(function(){
+  "use strict";
+  var N="#1f3355",Y="#f7e08a";
+
+  /* ---------- クイズ（10問：共通8問＋住まい1問＋雪1問） ---------- */
+  /* 1つのテーマに複数の問題。毎回1問ずつ選ぶ。水とトイレは人数で数字が変わる。 */
+  function nums(n,mult,c){ var o=mult.map(function(m){return m*n;}); return o; }
+  var TOPICS=[
+    {id:"水", vars:[
+      function(n,who){ var c=9*n; return {q:who+"。飲み水と料理の水を3日分そなえるなら、何リットル？", opts:[3*n,6*n,9*n,12*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×3日＝"+c+"リットル（農林水産省）。", more:"数え方は、3リットル×人数×日数。2Lのペットボトルなら、その半分の本数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; },
+      function(n,who){ var c=21*n; return {q:who+"。飲み水と料理の水を1週間分そなえるなら、何リットル？", opts:[7*n,14*n,21*n,28*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×7日＝"+c+"リットル。", more:"数え方は、3リットル×人数×日数。2Lのペットボトルなら、その半分の本数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; }
+    ]},
+    {id:"トイレ", vars:[
+      function(n,who){ return {q:who+"。断水が3日続くと、携帯トイレはおよそ何回分いる？", opts:[6*n,9*n,15*n,30*n].map(function(x){return x+"回分";}), a:2, note:"大人は1日5回くらい。5回×"+n+"人×3日＝"+(15*n)+"回分。", more:"断水すると、トイレは流せない。トイレに行かないように水分を控えると、体調をくずしやすい。", line:"トイレは1人1日5回"}; },
+      function(n,who){ return {q:who+"。経済産業省がすすめる1週間分の携帯トイレは、何回分？", opts:[7*n,14*n,21*n,35*n].map(function(x){return x+"回分";}), a:3, note:"1人1週間35回分×"+n+"人＝"+(35*n)+"回分。", more:"断水すると、トイレは流せない。トイレに行かないように水分を控えると、体調をくずしやすい。", line:"トイレは1人1週間35回分"}; }
+    ]},
+    {id:"食", vars:[
+      function(){ return {q:"家庭の食べ物の備えとして、すすめられている量は？", opts:["最低1日分","最低3日分〜1週間分","最低1週間〜2週間分","最低1か月分"], a:1, note:"最低3日分から1週間分を、人数分。", more:"ふだん食べているものを少し多めに買い、使ったら買い足すと続けやすい（ローリングストック）。", line:"食べ物は最低3日分〜1週間分"}; },
+      function(){ return {q:"粉ミルクやアレルギー対応の食品など、特定の人に必要な食べ物。少なくとも何日分の備えがすすめられている？", opts:["3日分","1週間分","2週間分","1か月分"], a:2, note:"少なくとも2週間分（政府広報オンライン）。", more:"こうした食べ物は、避難所や店ですぐ手に入るとは限らない。", line:"食べ物は最低3日分〜1週間分"}; }
+    ]},
+    {id:"家具", vars:[
+      function(){ return {q:"東京消防庁の調査で、地震のけがのうち「家具類の転倒・落下・移動」が原因なのは？", opts:["1割未満","1〜2割","3〜5割","6〜8割"], a:2, note:"3〜5割。", more:"固定に加えて、寝る場所や出入り口のそばに、倒れてくる家具を置かないことも大事。", line:"地震のけがの3〜5割は家具"}; },
+      function(){ return {q:"東京消防庁の調査で、地震のけがの原因の3〜5割をしめるのは？", opts:["窓ガラスの破片","家具類の転倒・落下・移動","階段からの転落","天井の照明の落下"], a:1, note:"家具類の転倒・落下・移動。", more:"固定に加えて、寝る場所や出入り口のそばに、倒れてくる家具を置かないことも大事。", line:"地震のけがの3〜5割は家具"}; }
+    ]},
+    {id:"連絡", vars:[
+      function(n){ return {q:(n===1?"離れて住む家族や友人に、無事を伝えたい。":"家族と離れているときに地震。")+"災害用伝言ダイヤル171の伝言は、1件何秒まで？", opts:["15秒以内","30秒以内","1分以内","3分以内"], a:1, note:"1伝言30秒以内（総務省消防庁の解説）。", more:"被災地の人の電話番号をもとに、伝言を録音・再生するしくみ。", line:"171の伝言は30秒以内"}; },
+      function(){ return {q:"災害用伝言ダイヤル171。ふだんの日に練習できるのは？", opts:["練習はできない。災害のときだけ","毎月1日と15日など","毎週日曜日","申しこめば、いつでも有料で"], a:1, note:"毎月1日・15日、正月三が日、防災とボランティア週間、防災週間に体験できる（総務省）。", more:"いざというとき、家族が使い方を知らないと伝言は届かない。", line:"171は毎月1日・15日に練習できる"}; },
+      function(n){ return {q:(n===1?"離れて住む家族や友人に、無事を伝えたい。":"家族と離れているときに地震。")+"災害用伝言ダイヤルの番号は？", opts:["117","171","177","119"], a:1, note:"171。117は時報、177は天気予報、119は消防・救急。", more:"被災地の人の電話番号をもとに、伝言を録音・再生するしくみ。", line:"災害用伝言ダイヤルは171"}; }
+    ]},
+    {id:"ブレーカー", vars:[
+      function(){ return {q:"停電中に家を離れて避難する。電気が戻ったときの火事を防ぐには？", opts:["何もしないで出る","ブレーカーを落としてから出る","冷蔵庫のコンセントだけ抜いて出る","帰ったとき暗くないよう、照明をつけて出る"], a:1, note:"避難するときは、ブレーカーを落とす。", more:"電気が戻ったとき、倒れたストーブや傷んだコードから火が出ることがある。これを通電火災という。", line:"避難するときはブレーカーを落とす"}; },
+      function(){ return {q:"停電のあと電気が戻ったとき、倒れた電気ストーブなどから起きる火事を何という？", opts:["延焼火災","通電火災","漏電火災","再燃火災"], a:1, note:"通電火災。避難するときはブレーカーを落としておく。", more:"人がいない家で起きると、気づくのが遅れる。", line:"通電火災はブレーカーで防ぐ"}; }
+    ]},
+    {id:"避難", vars:[
+      function(){ return {set:"避難先", q:"「避難指示」が出た。避難先として考えてよいのは？", opts:["指定された避難所だけ","安全な親戚や知人の家も含まれる","役所が決めた場所なら、どこでも安全","自宅の1階"], a:1, note:"避難先は小中学校や公民館だけではない。安全な親戚・知人宅も考えられる（内閣府・消防庁）。", more:"避難は「難を避ける」こと。どこが安全かは、ハザードマップで家の場所を見て決める。", line:"避難先は避難所だけではない"}; },
+      function(){ return {set:"避難先", q:"大雨のとき「警戒レベル4」に当たる情報は？", opts:["大雨警報","高齢者等避難","避難指示","緊急安全確保"], a:2, note:"レベル4は避難指示。危ない場所から全員が避難する段階。", more:"レベル5（緊急安全確保）は、すでに災害が起きているおそれがある段階。レベル4までに動く。", line:"警戒レベル4は避難指示"}; },
+      function(){ return {set:"地図", q:"ハザードマップで、自宅に浸水の色が付いていない。正しい考え方は？", opts:["浸水することはない","想定より大きな雨や、地図にない川で浸水することもある","浸水しても、床下までで済む","色がないなら、避難しなくてよい"], a:1, note:"ハザードマップは想定の一つ。小さな川など、載っていない危険もある。", more:"ハザードマップは、決められた大きさの雨を想定して作られている。", line:"ハザードマップは想定の一つ"}; }
+    ]}
+  ];
+  var BY_HOUSE={
+    house:[
+      {q:"一戸建ての台所で料理中に大きな地震。火はどうする？", opts:["揺れている間にすぐ消しに行く","揺れがおさまってから、あわてずに消す","まず鍋にふたをしに行く","ガスの元栓を閉めに行く"], a:1, note:"東京消防庁：揺れがおさまってから、あわてずに火の始末をする。", more:"揺れている間に、火に近づくのは危ない。"},
+      {q:"地震のあと、自宅に赤い紙（応急危険度判定）が貼られた。意味は？", opts:["調査済み。住んでよい","危険。立ち入りは危ない","要注意。入るときは気をつける","被害の程度が「全壊」と認められた"], a:1, note:"赤は「危険」、黄は「要注意」、緑は「調査済」。", more:"この判定は、余震で建物が倒れたり物が落ちたりする危なさを見るもの。"}
+    ],
+    low:[
+      {q:"マンションで地震。エレベーターが止まり、閉じ込められた。まずすることは？", opts:["扉を手で開けて出る","全部の階のボタンと非常呼び出しボタンを押す","1階のボタンだけを押し続ける","動かずに、誰かが気づくのを待つ"], a:1, note:"全部の階のボタンと非常呼び出しボタンを押し、落ち着いて救助を待つ。", more:"無理に扉を開けたり、自分で外に出ようとしたりしない。"},
+      {q:"マンションで大きな地震。トイレの水を流す前に気をつけることは？", opts:["いつも通り流してよい","排水管が無事かわかるまで流さない","お風呂の残り湯で流せば大丈夫","少ない水で、こまめに流す"], a:1, note:"排水管が壊れていると、下の階に汚水がもれることがある（大阪府）。", more:"排水管の状態がわかるまでは、携帯トイレを使う。"}
+    ],
+    high:[
+      {q:"6階以上で大きな地震。揺れ方の特徴は？", opts:["すぐにおさまる","大きく、長い時間揺れ続けることがある","低い階と同じくらい揺れる","低い階より小さく揺れる"], a:1, note:"気象庁：長周期地震動で、高層ビルは大きく長時間揺れ続けることがある。", more:"家具が大きく動いたり倒れたりしやすい。キャスター付きの家具も固定しておく。"},
+      {q:"高層マンションで停電。水道はどうなる？", opts:["いつも通り出る","ポンプが止まって、出なくなることがある","水の勢いが弱くなるだけで出る","低い階だけ止まる"], a:1, note:"多くの高層マンションは電気のポンプで水を送るので、停電で断水することがある（札幌市水道局）。", more:"エレベーターも止まると、水を持って階段を上ることになる。"}
+    ]
+  };
+  var BY_SNOW={
+    snow:[
+      {q:"雪の多い地域。屋根の雪下ろしで気をつけることは？", opts:["一人で手早く済ませる","2人以上で、命綱をつけてやる","はしごは使わず、窓から屋根に出る","雪が少ない日は命綱なしでよい"], a:1, note:"一人ではやらない。命綱とヘルメットを使い、はしごは固定する。", more:"屋根の上や、はしごからの転落に気をつける。"},
+      {q:"大雪で車が雪に埋もれた。エンジンをかけたままだと何が危ない？", opts:["バッテリーが上がる","排気ガス（一酸化炭素）が車内に入る","エンジンが冷えて止まる","窓がくもって外が見えなくなる"], a:1, note:"マフラーが雪でふさがると、排気ガスが車内に入る。", more:"エンジンは止めるのが基本。かけるときは、マフラーのまわりの雪をこまめに取りのぞく。"}
+    ],
+    nosnow:[
+      {q:"大雨のとき、車で特に入らないほうがいい道は？", opts:["高架の道路","線路などの下をくぐるアンダーパス","広い国道","坂の上の道"], a:1, note:"アンダーパスは水がたまりやすく、深さが見えない。", more:"見た目より深く、車が動けなくなることがある。"},
+      {q:"停電した。冷蔵庫はどうする？", opts:["こまめに開けて中を確かめる","なるべく開けない","コンセントを抜いて扉を開けておく","中身を全部クーラーボックスに移す"], a:1, note:"開けるたびに、中の冷気が逃げる。", more:"凍らせたペットボトルがあれば、冷やす役にもなり、とければ水にもなる。"}
+    ]
+  };
+  var DEFAULT_LINES={"水":"飲み水は1人1日3L","トイレ":"トイレは1人1日5回","食":"食べ物は最低3日分〜1週間分","家具":"地震のけがの3〜5割は家具","連絡":"災害用伝言ダイヤルは171","ブレーカー":"避難するときはブレーカーを落とす","避難先":"避難先は避難所だけではない","地図":"ハザードマップは想定の一つ"};
+  var TOTAL=10;
+
+  function titleFor(p){ if(p>=90) return "防災ものしり博士"; if(p>=80) return "防災ものしり博士候補"; if(p>=70) return "防災ものしり名人"; return "？？"; }
+
+  var st;
+  function reset(keepProfile){
+    var prof = keepProfile && st ? st.prof : null;
+    st={prof:prof, quiz:[], qi:0, right:0, wrong:[], pct:0, answers:[], dilemma:null};
+    if(timerId){ clearInterval(timerId); timerId=null; }
+    document.body.classList.remove("ura");
+    var l=document.getElementById("mLabel"); if(l) l.classList.remove("struck");
+  }
+  var $main=document.getElementById("main"), $meter=document.getElementById("meter");
+
+  function setMeter(bump){
+    document.getElementById("mPct").textContent=st.pct+"%";
+    var b=document.getElementById("mBar"); b.style.width=st.pct+"%"; b.classList.toggle("full",st.pct>=100);
+    document.getElementById("mTitle").textContent=titleFor(st.pct);
+    if(bump){ var e=document.getElementById("mPct"); e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
+  }
+  function show(h){ $main.innerHTML='<div class="fade">'+h+'</div>'; window.scrollTo(0,0); }
+  function each(sel,fn){ Array.prototype.forEach.call(document.querySelectorAll(sel),fn); }
+
+  function confetti(n){
+    var colors=["#f7e08a","#1f3355","#e8a36b","#9fb8de","#ffffff"];
+    for(var i=0;i<n;i++){
+      var d=document.createElement("div"); d.className="conf";
+      d.style.left=(Math.random()*100)+"vw"; d.style.background=colors[i%colors.length];
+      d.style.setProperty("--dx",(Math.random()*120-60)+"px"); d.style.setProperty("--r",(Math.random()*720-360)+"deg");
+      d.style.animationDelay=(Math.random()*0.35)+"s"; document.body.appendChild(d);
+      setTimeout(function(x){return function(){x.remove();};}(d),2200);
+    }
+  }
+  var actx=null;
+  function fanfare(big){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!actx) actx=new AC();
+      var notes=big?[523.25,659.25,783.99,1046.5,783.99,1046.5]:[659.25,987.77], t=actx.currentTime;
+      notes.forEach(function(f,i){
+        var o=actx.createOscillator(), g=actx.createGain(); o.type="triangle"; o.frequency.value=f;
+        var s=t+i*0.11, len=(i===notes.length-1)?0.5:0.12;
+        g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.12,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+len);
+        o.connect(g); g.connect(actx.destination); o.start(s); o.stop(s+len+0.05);
+      });
+    }catch(e){}
+  }
+
+  /* ---------- スタート ---------- */
+  function renderStart(){
+    $meter.classList.add("hidden");
+    show('<section class="start">'+
+      '<svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true"><rect x="10" y="30" width="100" height="26" rx="13" fill="#fff" stroke="'+N+'" stroke-width="4"/><rect x="14" y="34" width="62" height="18" rx="9" fill="'+Y+'"/><text x="44" y="84" font-size="26" font-weight="900" fill="'+N+'" font-family="sans-serif">？？</text></svg>'+
+      '<h1>防災<span class="q">？？</span>マスター</h1>'+
+      '<p class="lead">あなたの家に合わせた防災クイズ。<br>7割でクリア。<br>約3分で終わります。</p>'+
+      '<button class="next" id="go">はじめる</button>'+
+      '<p class="note">試作版・音が鳴ります</p></section>');
+    document.getElementById("go").onclick=function(){ reset(false); renderProfile(0); };
+  }
+
+  /* ---------- はじめに3つ ---------- */
+  var PROFILE=[
+    {key:"people", q:"何人で住んでいますか？", opts:[["1人",1],["2人",2],["3人",3],["4人",4],["5人以上",5]]},
+    {key:"house", q:"住まいはどれに近いですか？", opts:[["一戸建て","house"],["マンションなどの1〜5階","low"],["マンションなどの6階以上","high"]]},
+    {key:"snow", q:"冬、雪がよく積もる地域ですか？", opts:[["よく積もる","snow"],["あまり積もらない","nosnow"]]}
+  ];
+  function renderProfile(i){
+    if(i===0) st.prof={};
+    var p=PROFILE[i], h='<div class="progress">はじめに '+(i+1)+' / 3</div><div class="qcard"><div class="qt">'+p.q+'</div><div class="answers">';
+    p.opts.forEach(function(o,k){ h+='<button class="ans" data-k="'+k+'">'+o[0]+'</button>'; });
+    show(h+'</div></div>');
+    each(".ans",function(b){ b.onclick=function(){
+      st.prof[p.key]=p.opts[+b.getAttribute("data-k")][1];
+      if(i<PROFILE.length-1) renderProfile(i+1); else startQuiz();
+    };});
+  }
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function startQuiz(){
+    var n=st.prof.people, who=(n===1?"あなたは一人暮らし":"あなたの家は"+(n===5?"5人以上（5人で計算）":n+"人")), list=[];
+    st.lines={}; for(var k in DEFAULT_LINES) st.lines[k]=DEFAULT_LINES[k];
+    TOPICS.forEach(function(t){ var q=pick(t.vars)(n,who); st.lines[q.set||t.id]=q.line; list.push(q); });
+    BY_HOUSE[st.prof.house].forEach(function(q){ list.push(q); });
+    list.push(pick(BY_SNOW[st.prof.snow]));
+    for(var j=list.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=list[j];list[j]=list[r];list[r]=t;}
+    list=list.map(function(q){ var idx=q.opts.map(function(_,i){return i;}); for(var j=idx.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=idx[j];idx[j]=idx[r];idx[r]=t;}
+      return {q:q.q, note:q.note, more:q.more, opts:idx.map(function(i){return q.opts[i];}), a:idx.indexOf(q.a)}; });
+    st.quiz=list; st.qi=0; st.right=0; st.pct=0; st.wrong=[];
+    $meter.classList.remove("hidden"); setMeter(false); renderQuiz();
+  }
+
+  function renderQuiz(){
+    var q=st.quiz[st.qi];
+    var h='<div class="qcard"><div class="qt">'+q.q+'</div><div class="answers">';
+    q.opts.forEach(function(o,k){ h+='<button class="ans" data-k="'+k+'">'+o+'</button>'; });
+    show(h+'</div><div id="qr"></div></div>');
+    var btns=document.querySelectorAll(".ans");
+    each(".ans",function(b){ b.onclick=function(){
+      var qr=document.getElementById("qr"); if(qr.getAttribute("data-done")) return; qr.setAttribute("data-done","1");
+      var ok=(+b.getAttribute("data-k")===q.a);
+      Array.prototype.forEach.call(btns,function(x){ x.disabled=true; x.classList.add(+x.getAttribute("data-k")===q.a?"ok":"ng"); });
+      if(!ok){ b.classList.remove("ng"); b.classList.add("mine"); b.innerHTML='<span class="mtag">あなたの答え</span>'+b.innerHTML; }
+      Array.prototype.forEach.call(btns,function(x){ if(!x.classList.contains("ok") && !x.classList.contains("mine")) x.classList.add("hide"); });
+      each(".ans.ok",function(x){ x.innerHTML='<span class="mtag oktag">正解</span>'+x.innerHTML; });
+      if(ok){ st.right++; st.pct=st.right*10; setMeter(true); confetti(14); fanfare(false); }
+      else { st.wrong.push({q:q.q, mine:q.opts[+b.getAttribute("data-k")], ans:q.opts[q.a], note:q.note, more:q.more}); }
+      var last=(st.qi===TOTAL-1);
+      qr.innerHTML=(ok?'<p class="gain">正解！ 防災力アップ<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>':'<p class="gain" style="color:#c0533f">ざんねん。<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>')+
+        '<button class="next" id="nx">'+(last?'結果を見る':'次の問題')+'</button>';
+      document.getElementById("nx").onclick=function(){ if(last) renderResult(); else { st.qi++; renderQuiz(); } };
+    };});
+  }
+
+  /* ---------- 結果（表） ---------- */
+  function shareText(){ var t=st.ended?"？？":titleFor(st.pct), extra=st.ended?"\nクイズのあとに、何かがあった。":(st.pct<70?"\nゲームオーバー……":"");
+    return "『防災？？マスター』\n防災力"+st.pct+"%　称号："+t+extra+"\n#防災クイズ #防災"; }
+  function shareBlock(){ return '<button class="share" id="sh">称号と点数をシェア</button><div id="shbox"></div>'; }
+  function copyText(t){
+    try{
+      var ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="-1000px";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,t.length);
+      var ok=document.execCommand("copy"); ta.remove(); if(ok) return Promise.resolve();
+    }catch(e){}
+    if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return Promise.reject();
+  }
+  function bindShare(){
+    var b=document.getElementById("sh"); if(!b) return;
+    b.onclick=function(){
+      var t=shareText(), box=document.getElementById("shbox");
+      box.innerHTML='<div class="sharebox">'+t.replace(/</g,"&lt;")+'</div>'+
+        '<a class="share xbtn" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(t)+'">Xに投稿する</a>'+
+        '<button class="share" id="cp">文をコピー</button>'+
+        (navigator.share?'<button class="share" id="ns">ほかのアプリで共有</button>':'')+
+        '<p class="peeknote" id="shmsg"></p>';
+      var msg=function(m){ document.getElementById("shmsg").textContent=m; };
+      document.getElementById("cp").onclick=function(){ copyText(t).then(function(){msg("コピーしました。");},function(){msg("上の文を長押ししてコピーしてください。");}); };
+      var ns=document.getElementById("ns");
+      if(ns) ns.onclick=function(){ try{ navigator.share({text:t}).catch(function(e){ if(!e||e.name!=="AbortError") msg("共有画面を開けませんでした。コピーかXのボタンを使ってください。"); }); }catch(e){ msg("共有画面を開けませんでした。コピーかXのボタンを使ってください。"); } };
+    };
+  }
+  function reviewBlock(){
+    if(!st.wrong.length) return '';
+    var h='<button class="share" id="rv">まちがえた問題を見返す</button><div id="rvbox" style="display:none">';
+    st.wrong.forEach(function(w){
+      h+='<div class="rv"><div class="rvq">'+w.q+'</div><div class="rvm">あなたの答え：'+w.mine+'</div><div class="rva">正解：'+w.ans+'</div><div class="rvn">'+w.note+(w.more||'')+'</div></div>';
+    });
+    return h+'</div>';
+  }
+  function bindReview(){
+    var b=document.getElementById("rv"); if(!b) return;
+    b.onclick=function(){ var x=document.getElementById("rvbox"); var open=x.style.display!=="none"; x.style.display=open?"none":"block"; b.textContent=open?"まちがえた問題を見返す":"閉じる"; };
+  }
+  function renderResult(){
+    var p=st.pct, h;
+    if(p<70){
+      h='<div class="over"><div class="c1">ゲームオーバー</div><div class="c2">防災力 '+p+'%<br>クリアは7割から。</div></div>'+shareBlock()+reviewBlock()+
+        '<button class="next" id="retry">もう一度挑戦</button><button class="sub" id="top">最初から</button>';
+      show(h); bindShare(); bindReview();
+    }else if(p<90){
+      confetti(40); fanfare(true);
+      h='<div class="clear"><div class="c1">クリア！</div><div class="c2">防災力 '+p+'%<br>称号：<b>'+titleFor(p)+'</b></div></div>'+shareBlock()+
+        reviewBlock()+'<p class="hint">9割以上とると、何かが起きる……？</p>'+
+        '<button class="next" id="retry">もう一度挑戦</button><button class="sub" id="top">最初から</button>';
+      show(h); bindShare(); bindReview();
+    }else{
+      confetti(70); fanfare(true);
+      h='<div class="clear"><div class="c1">'+(p===100?'全問正解！':'9割以上正解！')+'</div><div class="c2">防災力 '+p+'%<br>称号：<b>防災ものしり博士</b></div></div>'+shareBlock()+reviewBlock()+
+        '<button class="next" id="nx">次へ</button>';
+      show(h); bindShare(); bindReview();
+      document.getElementById("nx").onclick=renderUraStart;
+      return;
+    }
+    document.getElementById("retry").onclick=function(){ reset(true); startQuiz(); };
+    document.getElementById("top").onclick=function(){ reset(false); renderStart(); };
+  }
+
+  /* ---------- 裏モード ---------- */
+  function renderUraStart(){
+    document.body.classList.add("ura");
+    show('<div class="ura-start"><div class="ura-tag">裏モード</div><p class="home-intro">ここからは、あなたの家の問題です。<br>答えは、家の中にしかありません。</p>'+
+      '<p class="ask" style="font-weight:400;font-size:15px">ここからは点数がつきません。<br>ときどき、家の中で体を動かすミッションが出ます。</p>'+
+      '<button class="next" id="nx">はじめる</button></div>');
+    document.getElementById("nx").onclick=function(){ st.answers=[]; renderHome(0); };
+  }
+
+  function homeQs(){
+    var n=st.prof.people, solo=(n===1), water=9*n, bottles=Math.ceil(water/2), toilet=15*n, who=(n===5?"5人以上で":n+"人で");
+    return [
+      {quiz:st.lines["水"], label:"飲み水", mission:"家にある水のペットボトルを、数えてきてください。",
+       q:(solo?"1人で":who)+"3日分なら "+water+"L"+(n===5?"以上":"")+"。2Lのペットボトルで"+bottles+"本"+(n===5?"以上":"")+"です。今、家に何本ありますか？",
+       opts:[[bottles+"本以上",true],["それより少ない",false],["わからない",false]], last:"あなたの家の水は、今、何本？"},
+      {quiz:st.lines["食"], label:"食べ物", peek:true,
+       q:(solo?"あなた":"家の人")+"の食べ物は、買い物に行かずに何日もちますか？",
+       opts:[["3日以上",true],["1〜2日",false],["わからない",false]], last:"家の食べ物は、何日分？"},
+      {quiz:st.lines["トイレ"], label:"簡易トイレ", mission:"簡易トイレ（携帯トイレ）を、探してきてください。",
+       q:(solo?"1人で":who)+"3日なら、およそ"+toilet+"回分"+(n===5?"以上":"")+"。家にある簡易トイレは？",
+       opts:[[toilet+"回分以上",true],["それより少ない",false],["ない・わからない",false]], last:"簡易トイレは、何回分？"},
+      {quiz:st.lines["家具"], label:"寝る場所の家具", mission:"寝る場所に行って、倒れてきそうな家具がないか見てきてください。",
+       q:"寝る場所のそばに、固定していない背の高い家具はありますか？",
+       opts:[["ない",true],["ある",false],["わからない",false]], last:"寝る場所に倒れてきそうな家具は、いくつ？"},
+      {quiz:st.lines["連絡"], label:"はなれたときの連絡",
+       q:(solo?"家族や友人と":"家族と")+"、はなれたときの連絡のしかたを決めていますか？",
+       opts:[["決めている",true],["決めていない",false],["わからない",false]], last:solo?"何かあったとき、誰に、どうやって知らせますか？":"家族がはなれたら、どこで会いますか？"},
+      {quiz:st.lines["ブレーカー"], label:"ブレーカーの場所", mission:"ブレーカーの前まで、行ってみてください。",
+       q:solo?"ブレーカーの場所を、今すぐ言えますか？":"ブレーカーの場所を、家族みんなが言えますか？",
+       opts:solo?[["言える",true],["言えない",false]]:[["みんな言える",true],["自分だけ言える",false],["自分も言えない",false]], last:solo?"ブレーカーは、どこにありますか？":"家族は、ブレーカーの場所を言えますか？"},
+      {quiz:st.lines["避難先"], label:"避難指示が出たら",
+       q:solo?"避難指示が出たら、どこへ行くか決めていますか？":"避難指示が出たらどこへ行くか、家族で話したことはありますか？",
+       opts:[[solo?"決めている":"話したことがある",true],[solo?"決めていない":"話したことはない",false]], last:"避難指示が出たら、どこへ行きますか？"},
+      {quiz:st.lines["地図"], label:"ハザードマップ",
+       q:"自分の家のあたりを、ハザードマップで見たことがありますか？",
+       opts:[["ある",true],["ない",false]], last:"あなたの家のあたりは、ハザードマップで何色？"}
+    ];
+  }
+
+  var timerId=null;
+  function renderHome(i, afterMission, timeUp){
+    var qs=homeQs(), q=qs[i], head='<div class="progress">裏モード</div>';
+    if(timerId){ clearInterval(timerId); timerId=null; }
+    if(q.mission && !afterMission){
+      show(head+'<div class="qcard mission"><div class="ura-tag" style="margin-bottom:8px">ミッション</div><div class="qn">クイズでは：'+q.quiz+'</div><div class="qt">'+q.mission+'</div>'+
+        '<p class="peeknote">制限時間は60秒。あわてず、歩いて。</p><button class="next" id="ms">スタート</button><button class="sub" id="skip">今はできない</button></div>');
+      document.getElementById("skip").onclick=function(){ renderHome(i,true,false); };
+      document.getElementById("ms").onclick=function(){
+        var left=60;
+        show(head+'<div class="qcard mission"><div class="ura-tag" style="margin-bottom:8px">ミッション中</div><div class="qt">'+q.mission+'</div><div class="count" id="cd">60</div>'+
+          '<div class="bar"><i id="cdb" style="width:100%"></i></div><button class="next" id="back">戻ってきた</button></div>');
+        document.getElementById("back").onclick=function(){ renderHome(i,true,false); };
+        timerId=setInterval(function(){
+          left--; var cd=document.getElementById("cd"), cb=document.getElementById("cdb");
+          if(cd) cd.textContent=left; if(cb) cb.style.width=(left/60*100)+"%";
+          if(left<=0){ clearInterval(timerId); timerId=null; renderHome(i,true,true); }
+        },1000);
+      };
+      return;
+    }
+    var h=head+'<div class="qcard">'+(timeUp?'<p class="peeknote" style="color:#c0533f;font-weight:700;margin:0 0 8px">時間切れ。</p>':'')+'<div class="qn">クイズでは：'+q.quiz+'</div><div class="qt">'+q.q+'</div><div class="answers">';
+    q.opts.forEach(function(o,k){ h+='<button class="ans" data-k="'+k+'">'+o[0]+'</button>'; });
+    h+='</div>'+(q.peek?'<button class="peek" id="pk">今、見てくる</button><div id="pkn"></div>':'')+'</div>';
+    show(h);
+    var pk=document.getElementById("pk");
+    if(pk) pk.onclick=function(){ pk.style.display="none"; document.getElementById("pkn").innerHTML='<p class="peeknote">見てきたら、答えを選んでください。<br>この画面のまま待っています。</p>'; };
+    each(".ans",function(b){ b.onclick=function(){
+      var o=q.opts[+b.getAttribute("data-k")];
+      st.answers[i]={q:q,text:o[0],ok:o[1]};
+      if(i<qs.length-1) renderHome(i+1); else renderDilemma();
+    };});
+  }
+
+  /* 正解のない問い（1問だけ） */
+  function renderDilemma(){
+    var total=homeQs().length+1;
+    var h='<div class="progress">裏モード</div><div class="qcard"><div class="qn">この問いには、正解がありません</div>'+
+      '<div class="qt">地震から3日目。あなたの家の水は、まだ少しある。<br>隣の一人暮らしの人が「水がない」と言っている。<br>あなたの水を、分けますか？</div><div class="answers">'+
+      '<button class="ans" data-k="0">分ける</button><button class="ans" data-k="1">分けない</button></div><div id="dr"></div></div>';
+    show(h);
+    each(".ans",function(b){ b.onclick=function(){
+      var dr=document.getElementById("dr"); if(dr.getAttribute("data-done")) return; dr.setAttribute("data-done","1");
+      st.dilemma=(b.getAttribute("data-k")==="0")?"分ける":"分けない";
+      each(".ans",function(x){ x.disabled=true; if(x!==b) x.classList.add("ng"); });
+      dr.innerHTML='<p class="peeknote" style="font-size:15px;color:#26314a;margin-top:14px">分ける人も、分けない人もいる。<br>家の水があと何本あるかで、答えは変わるかもしれない。</p><button class="next" id="nx">次へ</button>';
+      document.getElementById("nx").onclick=renderEnd;
+    };});
+  }
+
+  function lastQuestion(){
+    var solo=(st.prof.people===1);
+    for(var i=0;i<st.answers.length;i++){ if(!st.answers[i].ok) return st.answers[i].q.last; }
+    return solo?"その答え、誰か1人は知っていますか？":"家族も、同じ答えを言えますか？";
+  }
+
+  function renderEnd(){
+    var n=st.prof.people;
+    var h='<section class="reveal"><div class="list"><ul>'+
+      '<li><span>防災クイズ</span><span>防災力 '+st.pct+'%</span></li></ul></div>'+
+      '<div class="list"><div class="lh">あなたの家（'+(n===5?'5人以上':n+'人')+'）</div><ul>';
+    st.answers.forEach(function(a){ h+='<li class="'+(a.ok?'':'yet')+'"><span>'+a.q.label+'</span><span>'+a.text+'</span></li>'; });
+    h+='<li class="neutral"><span>隣の人に水を</span><span>'+st.dilemma+'</span></li></ul></div>';
+    h+='<p class="closing" id="cl" style="opacity:0;transition:opacity .6s ease">クイズの防災力は、'+st.pct+'%。<br>でも、上がっていたのは、備えた気だった。<br>家の答えは、家の中にある。<br><br><span class="hl">'+lastQuestion()+'</span></p>'+
+      '<div id="endshare" style="opacity:0;transition:opacity .6s ease">'+shareBlock()+'</div><button class="next" id="again" style="opacity:0;transition:opacity .6s ease">もう一度</button></section>';
+    show(h);
+    setTimeout(function(){ document.getElementById("mLabel").classList.add("struck"); },400);
+    setTimeout(function(){ var t=document.getElementById("mTitle"); t.textContent="？？"; t.classList.remove("bump"); void t.offsetWidth; t.classList.add("bump"); },1100);
+    setTimeout(function(){ var c=document.getElementById("cl"), a=document.getElementById("again"), e=document.getElementById("endshare"); if(c)c.style.opacity=1; if(a)a.style.opacity=1; if(e)e.style.opacity=1; },1700);
+    st.ended=true; bindShare();
+    document.getElementById("again").onclick=function(){ reset(false); renderStart(); };
+  }
+
+  reset(false); renderStart();
+})();
+</script>
+</body>
+</html>
