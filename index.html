@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kumo-works-lab.github.io/bosai-master/">
 <meta property="og:title" content="防災？？マスター">
-<meta property="og:description" content="あなたの家に合わせた防災クイズ。3分。9割とると、何かが起きる……？">
+<meta property="og:description" content="あなたの家に合わせた防災クイズ。3分。8割とると、何かが起きる……？">
 <meta property="og:image" content="https://kumo-works-lab.github.io/bosai-master/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -204,63 +204,68 @@
   function nums(n,mult,c){ var o=mult.map(function(m){return m*n;}); return o; }
   var TOPICS=[
     {id:"水", vars:[
-      function(n,who){ var c=9*n; return {q:who+"。飲み水と料理の水を3日分そなえるなら、何リットル？", opts:[3*n,6*n,9*n,12*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×3日＝"+c+"リットル（農林水産省）。", more:"数え方は、3リットル×人数×日数。2Lのペットボトルなら、その半分の本数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; },
-      function(n,who){ var c=21*n; return {q:who+"。飲み水と料理の水を1週間分そなえるなら、何リットル？", opts:[7*n,14*n,21*n,28*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×7日＝"+c+"リットル。", more:"数え方は、3リットル×人数×日数。2Lのペットボトルなら、その半分の本数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; }
+      function(n,who){ var c=9*n; return {q:who+"。飲み水と料理の水を3日分そなえるなら、何リットル？", opts:[3*n,6*n,9*n,12*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×3日＝"+c+"リットル（農林水産省）。", more:"数え方は、3リットル×人数×日数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; },
+      function(n,who){ var c=21*n; return {q:who+"。飲み水と料理の水を1週間分そなえるなら、何リットル？", opts:[7*n,14*n,21*n,28*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×7日＝"+c+"リットル。", more:"数え方は、3リットル×人数×日数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; },
+      function(n,who){ var c=Math.ceil(4.5*n); return {q:who+"。飲み水と料理の水3日分を、2Lのペットボトルで用意すると何本？（端数は切り上げ）", opts:[Math.ceil(1.5*n),3*n,c,9*n].map(function(x){return x+"本";}), a:2, note:"3リットル×"+n+"人×3日＝"+(9*n)+"リットル。2Lで割ると"+c+"本（農林水産省の目安から計算）。", more:"湯せんや食器洗いの水は、これとは別に必要になる。", line:"飲み水は1人1日3L"}; }
     ]},
     {id:"トイレ", vars:[
       function(n,who){ return {q:who+"。断水が3日続くと、携帯トイレはおよそ何回分いる？", opts:[6*n,9*n,15*n,30*n].map(function(x){return x+"回分";}), a:2, note:"大人は1日5回くらい。5回×"+n+"人×3日＝"+(15*n)+"回分。", more:"断水すると、トイレは流せない。トイレを気にして水分や食事を控えると、脱水などで体調をくずすおそれがある。", line:"トイレは1人1日5回"}; },
-      function(n,who){ return {q:who+"。経済産業省がすすめる災害用トイレの備え（1週間分）は、何回分？", opts:[7*n,14*n,21*n,35*n].map(function(x){return x+"回分";}), a:3, note:"1人1週間35回分×"+n+"人＝"+(35*n)+"回分。", more:"断水すると、トイレは流せない。トイレを気にして水分や食事を控えると、脱水などで体調をくずすおそれがある。", line:"トイレは1人1週間35回分"}; }
+      function(n,who){ return {q:who+"。経済産業省がすすめる災害用トイレの備え（1週間分）は、何回分？", opts:[7*n,14*n,21*n,35*n].map(function(x){return x+"回分";}), a:3, note:"1人1週間35回分×"+n+"人＝"+(35*n)+"回分。", more:"断水すると、トイレは流せない。トイレを気にして水分や食事を控えると、脱水などで体調をくずすおそれがある。", line:"トイレは1人1週間35回分"}; },
+      function(){ return {q:"災害用トイレの数を考えるとき、1人1日何回を目安にする？", opts:["2回","3回","5回","8回"], a:2, note:"1日5回が目安。1週間なら35回分になる（経済産業省）。", more:"トイレに行けないと、水分や食事を控えてしまい、体調をくずしやすい。", line:"トイレは1人1日5回"}; }
     ]},
     {id:"食", vars:[
-      function(){ return {q:"家庭の食べ物の備えとして、すすめられている量は？", opts:["最低1日分","最低3日分〜1週間分","最低1週間〜2週間分","最低1か月分"], a:1, note:"最低3日分から1週間分を、人数分。", more:"ふだん食べているものを少し多めに買い、使ったら買い足すと続けやすい（ローリングストック）。", line:"食べ物は最低3日分〜1週間分"}; },
-      function(){ return {q:"粉ミルクやアレルギー対応の食品など、特定の人に必要な食べ物。少なくとも何日分の備えがすすめられている？", opts:["3日分","1週間分","2週間分","1か月分"], a:2, note:"少なくとも2週間分（農林水産省）。", more:"こうした食べ物は、避難所や店ですぐ手に入るとは限らない。", line:"食べ物は最低3日分〜1週間分"}; }
+      function(){ return {q:"家庭の食べ物の備えとして、すすめられている量は？", opts:["最低1日分","最低3日分〜1週間分","最低1週間〜2週間分","最低1か月分"], a:1, note:"最低3日分から1週間分を、人数分（農林水産省）。", more:"ふだん食べているものを少し多めに買い、使ったら買い足すと続けやすい（ローリングストック）。", line:"食べ物は最低3日分〜1週間分"}; },
+      function(){ return {q:"粉ミルクやアレルギー対応の食品など、特定の人に必要な食べ物。少なくとも何日分の備えがすすめられている？", opts:["3日分","1週間分","2週間分","1か月分"], a:2, note:"少なくとも2週間分（農林水産省）。", more:"こうした食べ物は、避難所や店ですぐ手に入るとは限らない。", line:"食べ物は最低3日分〜1週間分"}; },
+      function(){ return {q:"食べ物の備え方「ローリングストック」とは？", opts:["非常食だけを専用の箱に入れ、期限が来るまで開けずに置く","ふだんの食品を多めに買い、古いものから食べて買い足す","非常食を毎年決まった日に、まとめて新しいものに買いかえる","近所の家と、食べ物を少しずつ分け合って備えておく"], a:1, note:"ふだんの食品を少し多めに買い、古いものから食べ、食べた分を買い足す（政府広報オンライン）。", more:"いつも食べているものなので、期限切れになりにくく、食べなれた味で過ごせる。", line:"食べ物は最低3日分〜1週間分"}; }
     ]},
     {id:"家具", vars:[
-      function(){ return {q:"東京消防庁の調査で、地震のけがのうち「家具類の転倒・落下・移動」が原因なのは？", opts:["1割未満","1〜2割","3〜5割","6〜8割"], a:2, note:"3〜5割。", more:"大きな家具は、寝る場所に倒れてこない向きに置き、出入り口をふさがないようにする。", line:"地震のけがの3〜5割は家具"}; },
-      function(){ return {q:"東京消防庁の調査で、地震のけがの原因の3〜5割をしめるのは？", opts:["窓ガラスの破片","家具類の転倒・落下・移動","階段からの転落","天井の照明の落下"], a:1, note:"家具類の転倒・落下・移動。", more:"大きな家具は、寝る場所に倒れてこない向きに置き、出入り口をふさがないようにする。", line:"地震のけがの3〜5割は家具"}; }
+      function(){ return {q:"東京消防庁の調査で、地震のけがのうち「家具類の転倒・落下・移動」が原因なのは？", opts:["1割未満","1〜2割","3〜5割","6〜8割"], a:2, note:"3〜5割（東京消防庁）。", more:"大きな家具は、寝る場所に倒れてこない向きに置き、出入り口をふさがないようにする。", line:"地震のけがの3〜5割は家具"}; },
+      function(){ return {q:"東京消防庁の調査で、地震のけがの原因の3〜5割をしめるのは？", opts:["割れて飛び散った窓ガラス","家具類の転倒・落下・移動","階段や段差からの転落や転倒","天井からの照明器具の落下"], a:1, note:"家具類の転倒・落下・移動（東京消防庁）。", more:"大きな家具は、寝る場所に倒れてこない向きに置き、出入り口をふさがないようにする。", line:"地震のけがの3〜5割は家具"}; },
+      function(){ return {q:"寝室の背の高い家具。置き方としてよいのは？", opts:["ベッドのほうを向けて、壁ぎわに置く","倒れてもベッドにかからない向きに置く","出入り口のすぐ横に、まとめて置く","窓の前に置いて、ガラスの飛び散りを防ぐ"], a:1, note:"倒れてもベッドにかからない場所や向きに置き、出入り口をふさがない（目黒区）。", more:"固定と合わせて、置き方でもけがを減らせる。", line:"地震のけがの3〜5割は家具"}; }
     ]},
     {id:"連絡", vars:[
-      function(n){ return {q:(n===1?"離れて住む家族や友人に、無事を伝えたい。":"家族と離れているときに地震。")+"災害用伝言ダイヤル171の伝言は、1件何秒まで？", opts:["15秒以内","30秒以内","1分以内","3分以内"], a:1, note:"1伝言30秒以内（総務省消防庁の解説）。", more:"被災地の人の電話番号をもとに、伝言を録音・再生するしくみ。", line:"171の伝言は30秒以内"}; },
-      function(){ return {q:"災害用伝言ダイヤル171。ふだんの日に練習できるのは？", opts:["練習はできない。災害のときだけ","毎月1日と15日など","毎週日曜日","申しこめば、いつでも有料で"], a:1, note:"毎月1日・15日、正月三が日、防災とボランティア週間、防災週間に体験できる（総務省）。", more:"いざというとき、家族が使い方を知らないと伝言は届かない。", line:"171は毎月1日・15日に練習できる"}; },
-      function(n){ return {q:(n===1?"離れて住む家族や友人に、無事を伝えたい。":"家族と離れているときに地震。")+"災害用伝言ダイヤル171に録音した伝言は、どのくらい残る？", opts:["24時間","48時間","72時間","1週間"], a:1, note:"録音してから2日（48時間）（総務省消防庁の解説）。", more:"被災地の人の電話番号をもとに、伝言を録音・再生するしくみ。", line:"171の伝言は48時間残る"}; }
+      function(n){ return {q:(n===1?"離れて住む家族や友人に、無事を伝えたい。":"家族と離れているときに地震。")+"災害用伝言ダイヤル171の伝言は、1件何秒まで？", opts:["15秒以内","30秒以内","1分以内","3分以内"], a:1, note:"1伝言30秒以内（消防庁）。", more:"被災地の人の電話番号をもとに、伝言を録音・再生するしくみ。", line:"171の伝言は30秒以内"}; },
+      function(){ return {q:"災害用伝言ダイヤル171。ふだんの日に練習できるのは？", opts:["練習はできない。災害のときだけ使える","毎月1日と15日、正月三が日など","毎週日曜日と、祝日の午前中だけ","申しこめば、いつでも有料で使える"], a:1, note:"毎月1日・15日、正月三が日、防災とボランティア週間、防災週間に体験できる（総務省）。", more:"いざというとき、家族が使い方を知らないと伝言は届かない。", line:"171は毎月1日・15日に練習できる"}; },
+      function(n){ return {q:(n===1?"離れて住む家族や友人に、無事を伝えたい。":"家族と離れているときに地震。")+"災害用伝言ダイヤル171に録音した伝言は、どのくらい残る？", opts:["24時間","48時間","72時間","1週間"], a:1, note:"録音してから2日（48時間）（消防庁）。", more:"被災地の人の電話番号をもとに、伝言を録音・再生するしくみ。", line:"171の伝言は48時間残る"}; }
     ]},
     {id:"ブレーカー", vars:[
-      function(){ return {q:"停電中に家を離れて避難する。電気が戻ったときの火事を防ぐには？", opts:["何もしないで出る","ブレーカーを落としてから出る","冷蔵庫のコンセントだけ抜いて出る","帰ったとき暗くないよう、照明をつけて出る"], a:1, note:"避難するときは、ブレーカーを落とす。", more:"電気が戻ったとき、倒れたストーブや傷んだコードから火が出ることがある。これを通電火災という。", line:"避難するときはブレーカーを落とす"}; },
+      function(){ return {q:"停電中に家を離れて避難する。電気が戻ったときの火事を防ぐには？", opts:["そのまま出る。戻ったら電気はすぐ使える","ブレーカーを落としてから家を出る","冷蔵庫のコンセントだけ抜いてから出る","帰ったとき暗くないよう、照明をつけて出る"], a:1, note:"停電中に家を離れるときは、ブレーカーを落とす（総務省）。", more:"電気が戻ったとき、倒れたストーブや傷んだコードから火が出ることがある。これを通電火災という。", line:"避難するときはブレーカーを落とす"}; },
       function(){ return {q:"停電のあと電気が戻ったとき、倒れた電気ストーブなどから起きる火事を何という？", opts:["延焼火災","通電火災","漏電火災","再燃火災"], a:1, note:"通電火災。停電中に家を離れるときは、ブレーカーを落とす（総務省）。", more:"人がいない家で起きると、気づくのが遅れる。", line:"通電火災はブレーカーで防ぐ"}; }
     ]},
     {id:"避難", vars:[
-      function(){ return {set:"避難先", q:"「避難指示」が出た。避難先として考えてよいのは？", opts:["指定された避難所だけ","安全な親戚や知人の家も含まれる","役所が決めた場所なら、どこでも安全","自宅の1階"], a:1, note:"避難先は小中学校や公民館だけではない。安全な親戚・知人宅も考えられる（内閣府・消防庁）。", more:"避難は「難を避ける」こと。どこが安全かは、ハザードマップで家の場所を見て決める。", line:"避難先は避難所だけではない"}; },
-      function(){ return {set:"避難先", q:"警戒レベル3「高齢者等避難」。このとき危ない場所から避難するのは？", opts:["65歳以上の人だけ","避難に時間がかかる人と、その支援者","対象地域の全員","まだ誰も避難しない。準備だけ"], a:1, note:"高齢の人、障がいのある人、妊産婦、乳幼児連れなど、避難に時間がかかる人と支援者。ほかの人は準備をする（首相官邸）。", more:"レベル4（避難指示）では、対象地域の全員が危ない場所から避難する。", line:"レベル3で、時間がかかる人は避難を始める"}; },
-      function(){ return {set:"地図", q:"川の洪水の浸水想定には「想定最大規模」と「計画規模」の雨がある。雨が大きいのはどっち？", opts:["想定最大規模","計画規模","どちらも同じ大きさ","川によって逆になる"], a:0, note:"想定最大規模は、計画規模を上回る「想定しうる最大規模」の雨（国土交通省の手引き）。", more:"計画規模は、川の整備計画のもとになる雨。ハザードマップを見るときは、どちらの想定の地図かを確かめる。", line:"浸水想定は想定最大規模と計画規模"}; }
+      function(){ return {set:"避難先", q:"「避難指示」が出た。避難先として考えてよいのは？", opts:["市町村が指定した避難所だけに行く","安全な親戚・知人の家も含まれる","役所が決めた場所なら、どこでも安全","自宅の1階で、じっとしているのがよい"], a:1, note:"避難先は小中学校や公民館だけではない。安全な親戚・知人宅も考えられる（内閣府・消防庁）。", more:"避難は「難を避ける」こと。どこが安全かは、ハザードマップで家の場所を見て決める。", line:"避難先は避難所だけではない"}; },
+      function(){ return {set:"避難先", q:"警戒レベル3「高齢者等避難」。このとき危ない場所から避難するのは？", opts:["65歳以上の人だけが避難する","避難に時間がかかる人と支援者","対象地域の全員が避難する","まだ誰も避難せず、準備だけをする"], a:1, note:"高齢の人、障がいのある人、妊産婦、乳幼児連れなど、避難に時間がかかる人と支援者。ほかの人は準備をする（首相官邸）。", more:"レベル4（避難指示）では、対象地域の全員が危ない場所から避難する。", line:"レベル3で、時間がかかる人は避難を始める"}; },
+      function(){ return {set:"避難先", q:"市町村が出す「避難指示」は、警戒レベルいくつ？", opts:["レベル2","レベル3","レベル4","レベル5"], a:2, note:"避難指示は警戒レベル4。対象地域の全員が、危ない場所から避難する（首相官邸）。", more:"レベル3は高齢者等避難。避難に時間がかかる人は、レベル3で動き始める。", line:"避難指示は警戒レベル4"}; },
+      function(){ return {set:"地図", q:"川の洪水の浸水想定には「想定最大規模」と「計画規模（川の整備計画のもとになる雨）」がある。雨が大きいのはどっち？", opts:["想定最大規模","計画規模","どちらも同じ大きさ","川によって逆になる"], a:0, note:"想定最大規模は、計画規模を上回る「想定しうる最大規模」の雨（国土交通省の手引き）。", more:"内水氾濫（まちに降った雨があふれる）、高潮、津波の浸水想定は、また別にある（国土地理院）。", line:"浸水想定は想定最大規模と計画規模"}; }
     ]}
   ];
   var BY_HOUSE={
     house:[
-      {q:"一戸建ての台所で料理中に大きな地震。火はどうする？", opts:["揺れている間にすぐ消しに行く","揺れがおさまってから、火とガス栓を確かめる","まず鍋にふたをしに行く","揺れている間に、ガスの元栓を閉めに行く"], a:1, note:"都市ガスは、震度5相当以上の揺れでメーター（マイコンメーター）が自動で止める（経済産業省）。揺れがおさまったら、念のため火を確かめ、ガス栓も閉める（消防庁）。", more:"ガスが止まったあとは、ガスのにおいがしないか確かめてから、メーターの復帰ボタンを押す。"},
-      function(){ var c=[["赤",1],["黄",2],["緑",0]][Math.floor(Math.random()*3)]; return {q:"地震のあと、自宅に"+c[0]+"い紙（応急危険度判定）が貼られた。意味は？".replace("黄い","黄色い").replace("緑い","緑の"), opts:["調査済み。使ってよい","危険。立ち入りは危ない","要注意。入るときは十分気をつける","被害の程度が「全壊」と認められた"], a:c[1], note:"赤は「危険」、黄は「要注意」、緑は「調査済」（神奈川県）。", more:"余震で建物が倒れたり、物が落ちたりする危なさを見る判定。罹災証明のための調査とは別。"}; }
+      {q:"一戸建ての台所で料理中に大きな地震。火はどうする？", opts:["揺れている間に、すぐ火を消しに行く","揺れがおさまってから、火とガス栓を見る","まず、鍋にふたをしに台所へ行く","揺れている間に、ガスの元栓を閉めに行く"], a:1, note:"揺れがおさまってから火の始末をする（東京消防庁）。都市ガスは震度5相当以上で（経済産業省）、プロパンガスも強い揺れで（消防庁）、メーターが自動でガスを止める。", more:"揺れている間に火に近づくと、転んだり、鍋のお湯をかぶったりするおそれがある。"},
+      {q:"地震でガスのメーターが止まった。においがしないのを確かめ、復帰ボタンを押した。そのあとは？", opts:["すぐにガスコンロを使ってよい","3分以上待ってから、ガスを使う","ガス会社が来るまで、絶対に押さない","メーターの電池を入れかえてから使う"], a:1, note:"復帰ボタンを押したら、3分以上待ってから使う。3分以内に使うと、また止まることがある（経済産業省）。", more:"ガスのにおいがするときは、復帰させずにガス会社に連絡する。"},
+      function(){ var c=[["赤",1],["黄",2],["緑",0]][Math.floor(Math.random()*3)]; return {q:"地震のあと、建物が使えるかを調べる「応急危険度判定」。自宅に"+c[0]+"い紙が貼られた。意味は？".replace("黄い","黄色い").replace("緑い","緑の"), opts:["調査済み。使ってよい","危険。立ち入りは危ない","要注意。入るときは十分気をつける","被害の程度が「全壊」と認められた"], a:c[1], note:"赤は「危険」、黄は「要注意」、緑は「調査済」（神奈川県）。", more:"余震で建物が倒れたり、物が落ちたりする危なさを見る判定。罹災証明のための調査とは別。"}; }
     ],
     low:[
-      {q:"マンションで地震。エレベーターが止まり、閉じ込められた。まずすることは？", opts:["扉を手で開けて出る","行き先階のボタンを全部押し、非常電話のボタンを押す","1階のボタンだけを押し続ける","動かずに、誰かが気づくのを待つ"], a:1, note:"全部の階のボタンと非常呼び出しボタンを押し、落ち着いて救助を待つ。", more:"無理に扉を開けたり、自分で外に出ようとしたりしない。"},
-      {q:"マンションで大きな地震。トイレの水を流す前に気をつけることは？", opts:["いつも通り流してよい","排水管が無事かわかるまで流さない","お風呂の残り湯で流せば大丈夫","少ない水で、こまめに流す"], a:1, note:"排水管が壊れていると、下の階に汚水がもれることがある（大阪府）。", more:"排水管の状態がわかるまでは、携帯トイレを使う。"}
+      {q:"マンションで地震。エレベーターが止まり、閉じ込められた。まずすることは？", opts:["扉を手でこじ開けて、すき間から外に出る","各階のボタンを全部押し、非常電話で連絡","1階のボタンだけを、何度も強く押し続ける","動かずに、誰かが気づいてくれるのを待つ"], a:1, note:"行き先階のボタンをすべて押し、非常電話のボタンを押し続ける（新宿区）。", more:"無理に扉を開けたり、自分で外に出ようとしたりしない。"},
+      {q:"マンションで大きな地震。トイレの水を流す前に気をつけることは？", opts:["いつも通り、水を流しても問題ない","排水管が無事かわかるまで流さない","お風呂の残り湯なら、流しても大丈夫","少ない水で、こまめに流すようにする"], a:1, note:"排水管が壊れていると、下の階に汚水がもれることがある（大阪府）。", more:"排水管の状態がわかるまでは、携帯トイレを使う。"}
     ],
     high:[
       {q:"地震で、家具類の転倒・落下・移動が起きた割合。東京消防庁の調査で、高い階と低い階をくらべると？", opts:["低い階のほうが高い","どの階もほぼ同じ","高い階ほど高い","階ではなく、建物の古さだけで決まる"], a:2, note:"高い階ほど、家具の転倒・落下・移動の割合が高い（東京消防庁）。", more:"高層ビルは、長周期地震動で大きく長い時間揺れ続けることがある（気象庁）。"},
-      {q:"高層マンションで停電。水道はどうなる？", opts:["いつも通り出る","ポンプが止まって、出なくなることがある","水の勢いが弱くなるだけで出る","低い階だけ止まる"], a:1, note:"多くの高層マンションは電気のポンプで水を送るので、停電で断水することがある（札幌市水道局）。", more:"エレベーターも止まると、水を持って階段を上ることになる。"}
+      {q:"高層マンションで停電。水道はどうなる？", opts:["いつも通り、水道の水はふつうに出る","ポンプが止まり、出なくなることがある","水の勢いが少し弱くなるが、ちゃんと出る","低い階だけ水が止まり、上の階は出る"], a:1, note:"ポンプで水を送るマンションでは、停電で水が出なくなることがある（札幌市水道局）。", more:"エレベーターも止まると、水を持って階段を上ることになる。"}
     ]
   };
   var BY_SNOW={
     snow:[
       {q:"雪の多い地域。屋根の雪下ろしで気をつけることは？", opts:["晴れて暖かい日は、雪がゆるんで作業しやすい","2人以上で、命綱とヘルメットをつけてやる","はしごは、軒先より低い位置にかける","雪は、屋根にひとつも残さず下ろす"], a:1, note:"一人ではやらない。命綱とヘルメットを使い、はしごは固定する（国土交通省）。", more:"晴れて暖かい日は雪がすべりやすい。はしごは軒先より少し高くかけ、雪は少し残して下ろす。"},
-      {q:"大雪で車が雪に埋もれた。エンジンをかけたままだと何が危ない？", opts:["バッテリーが上がる","排気ガス（一酸化炭素）が車内に入る","エンジンが冷えて止まる","窓がくもって外が見えなくなる"], a:1, note:"マフラーが雪でふさがると、排気ガスが車内に入る。", more:"エンジンは止めるのが基本。かけるときは、マフラーのまわりの雪をこまめに取りのぞく。"}
+      {q:"大雪で車が雪に埋もれた。エンジンをかけたままだと何が危ない？", opts:["バッテリーが上がって、動けなくなる","排気ガス（一酸化炭素）が車内に入る","エンジンが冷えて、急に止まってしまう","窓がくもって、外がまったく見えなくなる"], a:1, note:"マフラーが雪でふさがると、排気ガスが車内に入る（JAF）。", more:"できるだけエンジンを切る。かけるときは、マフラーのまわりの雪をこまめに取りのぞく（福井県警察）。"}
     ],
     nosnow:[
-      {q:"大雨のとき、車で特に入らないほうがいい道は？", opts:["高架の道路","線路などの下をくぐるアンダーパス","広い国道","坂の上の道"], a:1, note:"アンダーパスはまわりから雨水が集まり、短い時間で水位が急に上がることがある（国土交通省）。", more:"冠水すると、車が動けなくなったり、水につかったりする。"},
-      {q:"停電した。冷蔵庫はどうする？", opts:["こまめに開けて中を確かめる","なるべく開けない","コンセントを抜いて扉を開けておく","中身を全部クーラーボックスに移す"], a:1, note:"開けるたびに、中の冷気が逃げる。", more:"保冷剤を用意しておくと、中の冷たさを保ちやすい（東京電力）。"}
+      {q:"大雨のとき、車で特に入らないほうがいい道は？", opts:["高架になっていて、見晴らしのよい道","線路の下をくぐる、アンダーパス","車線が多く、道はばの広い国道","坂を上った先にある、高い場所の道"], a:1, note:"アンダーパスはまわりから雨水が集まり、短い時間で水位が急に上がることがある（国土交通省）。", more:"冠水すると、車が動けなくなったり、水につかったりする。"},
+      {q:"停電した。冷蔵庫はどうする？", opts:["こまめに開けて、中の様子を確かめる","なるべく開けないようにする","コンセントを抜いて、扉を開けておく","中身をすべて、クーラーボックスへ移す"], a:1, note:"開けるたびに、中の冷気が逃げる（東京電力）。", more:"保冷剤を用意しておくと、中の冷たさを保ちやすい。"}
     ]
   };
-  var DEFAULT_LINES={"水":"飲み水は1人1日3L","トイレ":"トイレは1人1日5回","食":"食べ物は最低3日分〜1週間分","家具":"地震のけがの3〜5割は家具","連絡":"災害用伝言ダイヤルは171","ブレーカー":"避難するときはブレーカーを落とす","避難先":"避難先は避難所だけではない","地図":"ハザードマップは想定の一つ"};
-  var SOURCES=[["飲み水（1人1日3L）", "農林水産省", "https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki02_10.html"], ["食べ物の量（最低3日〜1週間）", "農林水産省", "https://www.maff.go.jp/j/zyukyu/foodstock/chapter01.html"], ["配慮が必要な人の食べ物（2週間）", "農林水産省", "https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki11.html"], ["ローリングストック", "政府広報オンライン", "https://www.gov-online.go.jp/article/202607/radio-3664.html"], ["災害用トイレ（35回分・水分を控える危険）", "内閣府 広報ぼうさい（経済産業省）", "https://www.bousai.go.jp/kohou/kouhoubousai/r06/111/news_08.html"], ["家具が原因のけが（3〜5割）", "東京消防庁", "https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/mansion_jisin.html"], ["高い階ほど家具が倒れやすい", "東京消防庁", "https://www.tfd.metro.tokyo.lg.jp/hp-bousaika/kaguten/danger_hightfloor.html"], ["家具の置き方", "目黒区", "https://www.city.meguro.tokyo.jp/bousai/bousaianzen/bousai/kaguten.html"], ["171（30秒・48時間）", "消防庁", "https://www.fdma.go.jp/relocation/e-college/cat65/cat64/cat70/2171.html"], ["171の体験利用日", "総務省", "https://www.soumu.go.jp/menu_seisaku/ictseisaku/net_anzen/hijyo/dengon.html"], ["通電火災とブレーカー", "総務省", "https://www.soumu.go.jp/menu_kyotsuu/important/103794_05.html"], ["避難先（親戚・知人宅）", "内閣府・消防庁（京都府掲載）", "https://www.pref.kyoto.jp/kikikanri/news/documents/fivepoint.pdf"], ["警戒レベル", "首相官邸", "https://www.kantei.go.jp/jp/headline/bousai/keihou.html"], ["浸水想定（想定最大規模・計画規模）", "国土交通省", "https://www.mlit.go.jp/river/shishin_guideline/kasen/shinsuisoutei/pdf/chusho_kasen_sinsou_kuiki_tebiki2.pdf"], ["浸水想定区域がないこと", "愛知県", "https://www.pref.aichi.jp/press-release/kouzuisinsuisoutei-site2.html"], ["火の始末", "東京消防庁", "https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/jisin/life00.html"], ["マイコンメーター", "経済産業省", "https://www.meti.go.jp/policy/safety_security/industrial_safety/sangyo/citygas/aikotobademinaoshitai/know/know2.html"], ["揺れたあとのガス栓", "消防庁", "https://www.fdma.go.jp/relocation/e-college/cat67/cat50/cat48/64.html"], ["応急危険度判定", "神奈川県", "https://www.pref.kanagawa.jp/docs/f7t/oq.html"], ["エレベーター閉じ込め", "新宿区", "https://www.city.shinjuku.lg.jp/anzen/kikikanri01_000001_00161.html"], ["マンションのトイレ", "大阪府", "https://www.pref.osaka.lg.jp/documents/64/bousai_manshon.pdf"], ["長周期地震動", "気象庁", "https://www.jma.go.jp/jma/kishou/know/jishin/choshuki/index.html"], ["停電による断水", "札幌市水道局", "https://www.city.sapporo.jp/suido/teidenzinokyuusui.html"], ["雪下ろし", "国土交通省", "https://www.mlit.go.jp/common/001382233.pdf"], ["雪に埋もれた車の排気ガス", "JAF Mate", "https://jafmate.jp/safety/sp_20260212.html"], ["雪に埋もれた車の排気ガス", "福井県警察", "https://www.pref.fukui.lg.jp/kenkei/doc/kenkei/akutenkokotsusnzen_d/fil/02_yukihaikigasu.pdf"], ["アンダーパス", "国土交通省", "https://www.mlit.go.jp/road/road_fr4_000208.html"], ["停電時の冷蔵庫", "東京電力", "https://www.tepco.co.jp/keikakuteiden/attention-j.html"]];
-  var TOTAL=10;
+  var DEFAULT_LINES={"水":"飲み水は1人1日3L","トイレ":"トイレは1人1日5回","食":"食べ物は最低3日分〜1週間分","家具":"地震のけがの3〜5割は家具","連絡":"災害用伝言ダイヤルは171","ブレーカー":"避難するときはブレーカーを落とす","避難先":"避難先は避難所だけではない","地図":"浸水想定は想定最大規模と計画規模"};
+  var SOURCES=[["飲み水（1人1日3L）", "農林水産省", "https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki02_10.html"], ["食べ物の量（最低3日〜1週間）", "農林水産省", "https://www.maff.go.jp/j/zyukyu/foodstock/chapter01.html"], ["配慮が必要な人の食べ物（2週間）", "農林水産省", "https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki11.html"], ["ローリングストック", "政府広報オンライン", "https://www.gov-online.go.jp/article/202607/radio-3664.html"], ["災害用トイレ（35回分・水分を控える危険）", "内閣府 広報ぼうさい（経済産業省）", "https://www.bousai.go.jp/kohou/kouhoubousai/r06/111/news_08.html"], ["家具が原因のけが（3〜5割）", "東京消防庁", "https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/mansion_jisin.html"], ["高い階ほど家具が倒れやすい", "東京消防庁", "https://www.tfd.metro.tokyo.lg.jp/hp-bousaika/kaguten/danger_hightfloor.html"], ["家具の置き方", "目黒区", "https://www.city.meguro.tokyo.jp/bousai/bousaianzen/bousai/kaguten.html"], ["171（30秒・48時間）", "消防庁", "https://www.fdma.go.jp/relocation/e-college/cat65/cat64/cat70/2171.html"], ["171の体験利用日", "総務省", "https://www.soumu.go.jp/menu_seisaku/ictseisaku/net_anzen/hijyo/dengon.html"], ["通電火災とブレーカー", "総務省", "https://www.soumu.go.jp/menu_kyotsuu/important/103794_05.html"], ["避難先（親戚・知人宅）", "内閣府・消防庁（京都府掲載）", "https://www.pref.kyoto.jp/kikikanri/news/documents/fivepoint.pdf"], ["警戒レベル", "首相官邸", "https://www.kantei.go.jp/jp/headline/bousai/keihou.html"], ["浸水想定（想定最大規模・計画規模）", "国土交通省", "https://www.mlit.go.jp/river/shishin_guideline/kasen/shinsuisoutei/pdf/chusho_kasen_sinsou_kuiki_tebiki2.pdf"], ["内水・高潮・津波の浸水想定", "国土地理院", "https://www.gsi.go.jp/bousaichiri/bousaichiri61053.html"], ["火の始末", "東京消防庁", "https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/jisin/life00.html"], ["マイコンメーター（震度5相当・復帰後3分）", "経済産業省", "https://www.meti.go.jp/policy/safety_security/industrial_safety/sangyo/citygas/aikotobademinaoshitai/know/know2.html"], ["揺れたあとのガス栓", "消防庁", "https://www.fdma.go.jp/relocation/e-college/cat67/cat50/cat48/64.html"], ["プロパンガスのメーター", "消防庁", "https://www.fdma.go.jp/relocation/e-college/cat67/cat50/cat48/20-lp.html"], ["応急危険度判定", "神奈川県", "https://www.pref.kanagawa.jp/docs/f7t/oq.html"], ["エレベーター閉じ込め", "新宿区", "https://www.city.shinjuku.lg.jp/anzen/kikikanri01_000001_00161.html"], ["マンションのトイレ", "大阪府", "https://www.pref.osaka.lg.jp/documents/64/bousai_manshon.pdf"], ["長周期地震動", "気象庁", "https://www.jma.go.jp/jma/kishou/know/jishin/choshuki/index.html"], ["停電による断水", "札幌市水道局", "https://www.city.sapporo.jp/suido/teidenzinokyuusui.html"], ["雪下ろし", "国土交通省", "https://www.mlit.go.jp/common/001382233.pdf"], ["雪に埋もれた車の排気ガス", "JAF Mate", "https://jafmate.jp/safety/sp_20260212.html"], ["雪に埋もれた車の排気ガス", "福井県警察", "https://www.pref.fukui.lg.jp/kenkei/doc/kenkei/akutenkokotsusnzen_d/fil/02_yukihaikigasu.pdf"], ["アンダーパス", "国土交通省", "https://www.mlit.go.jp/road/road_fr4_000208.html"], ["停電時の冷蔵庫", "東京電力", "https://www.tepco.co.jp/keikakuteiden/attention-j.html"]];
 
   function titleFor(p){ if(p>=90) return "防災ものしり博士"; if(p>=80) return "防災ものしり博士候補"; if(p>=70) return "防災ものしり名人"; if(p>=50) return "防災ものしり"; if(p>=30) return "防災見習い"; if(p>=10) return "防災ビギナー"; return "？？"; }
 
@@ -353,8 +358,12 @@
     st.lines={}; for(var k in DEFAULT_LINES) st.lines[k]=DEFAULT_LINES[k];
     var drop=-1; if(st.prof.snow==="snow"){ var cand=[]; TOPICS.forEach(function(t,i){ if(t.id!=="水"&&t.id!=="トイレ") cand.push(i); }); drop=pick(cand); }
     TOPICS.forEach(function(t,i){ if(i===drop) return; var q=pick(t.vars)(n,who); st.lines[q.set||t.id]=q.line; list.push(q); });
-    BY_HOUSE[st.prof.house].forEach(function(q){ list.push(typeof q==="function"?q():q); });
+    var hs=BY_HOUSE[st.prof.house].slice(); for(var h=hs.length-1;h>0;h--){var hr=Math.floor(Math.random()*(h+1)),ht=hs[h];hs[h]=hs[hr];hs[hr]=ht;}
+    hs.slice(0,2).forEach(function(q){ list.push(typeof q==="function"?q():q); });
     if(st.prof.snow==="snow") BY_SNOW.snow.forEach(function(q){ list.push(q); }); else list.push(pick(BY_SNOW[st.prof.snow]));
+    var used={}; list.forEach(function(q){ used[q.q]=1; });
+    var pool=[]; TOPICS.forEach(function(t){ t.vars.forEach(function(f){ var q=f(n,who); if(!used[q.q]) pool.push(q); }); });
+    var extra=Math.floor(Math.random()*3); for(var e=0;e<extra&&pool.length;e++){ list.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
     for(var j=list.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=list[j];list[j]=list[r];list[r]=t;}
     list=list.map(function(q){ var idx=q.opts.map(function(_,i){return i;}); for(var j=idx.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=idx[j];idx[j]=idx[r];idx[r]=t;}
       return {q:q.q, note:q.note, more:q.more, opts:idx.map(function(i){return q.opts[i];}), a:idx.indexOf(q.a)}; });
@@ -375,9 +384,9 @@
       if(!ok){ b.classList.remove("ng"); b.classList.add("mine"); b.innerHTML='<span class="mtag">あなたの答え</span>'+b.innerHTML; }
       Array.prototype.forEach.call(btns,function(x){ if(!x.classList.contains("ok") && !x.classList.contains("mine")) x.classList.add("hide"); });
       each(".ans.ok",function(x){ x.innerHTML='<span class="mtag oktag">正解</span>'+x.innerHTML; });
-      if(ok){ st.right++; st.pct=st.right*10; setMeter(true); confetti(14); fanfare(false); }
+      if(ok){ st.right++; st.pct=Math.round(st.right/st.quiz.length*100); setMeter(true); confetti(14); fanfare(false); }
       else { st.wrong.push({q:q.q, mine:q.opts[+b.getAttribute("data-k")], ans:q.opts[q.a], note:q.note, more:q.more}); }
-      var last=(st.qi===TOTAL-1);
+      var last=(st.qi===st.quiz.length-1);
       qr.innerHTML=(ok?'<p class="gain">正解！<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>':'<p class="gain" style="color:#c0533f">ざんねん。<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>')+
         '<button class="next" id="nx">'+(last?'結果を見る':'次の問題')+'</button>';
       document.getElementById("nx").onclick=function(){ if(last) renderResult(); else { st.qi++; renderQuiz(); } };
@@ -433,9 +442,10 @@
     }else if(p<90){
       confetti(40); fanfare(true);
       h='<div class="clear"><div class="c1">クリア！</div><div class="c2">防災力 '+p+'%<br>称号：<b>'+titleFor(p)+'</b></div></div>'+shareBlock()+
-        reviewBlock()+'<p class="hint">9割以上とると、何かが起きる……？</p>'+
-        '<button class="next" id="retry">もう一度挑戦</button><button class="sub" id="top">最初から</button>';
+        reviewBlock()+(p>=80?'<button class="next" id="ura">裏モードに挑戦する</button>':'<p class="hint">8割とると、何かが起きる……？</p>')+
+        '<button class="'+(p>=80?'sub':'next')+'" id="retry">もう一度挑戦</button><button class="sub" id="top">最初から</button>';
       show(h); bindShare(); bindReview();
+      if(p>=80) document.getElementById("ura").onclick=renderUraStart;
     }else{
       confetti(70); fanfare(true);
       h='<div class="clear"><div class="c1">'+(p===100?'全問正解！':'9割以上正解！')+'</div><div class="c2">防災力 '+p+'%<br>称号：<b>防災ものしり博士</b></div></div>'+shareBlock()+reviewBlock()+
@@ -454,12 +464,12 @@
     show('<div class="ura-start"><div class="ura-tag">裏モード</div><p class="home-intro">ここからは、あなたの家の問題です。<br>答えは、家の中にしかありません。</p>'+
       '<p class="ask" style="font-weight:400;font-size:15px">ここからは点数がつきません。<br>ときどき、家の中で体を動かすミッションが出ます。</p>'+
       '<button class="next" id="nx">はじめる</button></div>');
-    document.getElementById("nx").onclick=function(){ st.answers=[]; renderHome(0); };
+    document.getElementById("nx").onclick=function(){ st.answers=[]; var idx=[0,1,2,3,4,5,6,7]; for(var j=idx.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=idx[j];idx[j]=idx[r];idx[r]=t;} st.homeSel=idx.slice(0,5).sort(function(x,y){return x-y;}); renderHome(0); };
   }
 
   function homeQs(){
     var n=st.prof.people, solo=(n===1), water=9*n, bottles=Math.ceil(water/2), toilet=15*n, who=(n===5?"5人以上で":n+"人で");
-    return [
+    var all=[
       {quiz:st.lines["水"], label:"飲み水", mission:"家にある水のペットボトルを、数えてきてください。",
        q:(solo?"1人で":who)+"3日分なら "+water+"L"+(n===5?"以上":"")+"。2Lのペットボトルで"+bottles+"本"+(n===5?"以上":"")+"です。今、家に何本ありますか？",
        opts:[[bottles+"本以上",true],["それより少ない",false],["わからない",false]], last:"あなたの家の水は、今、何本？"},
@@ -485,6 +495,7 @@
        q:"自分の家のあたりを、ハザードマップで見たことがありますか？",
        opts:[["ある",true],["ない",false]], last:"あなたの家のあたりは、ハザードマップで何色？"}
     ];
+    return st.homeSel?st.homeSel.map(function(k){return all[k];}):all;
   }
 
   var timerId=null;
