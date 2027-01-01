@@ -185,7 +185,7 @@
   <div id="srcov"></div>
   <div id="meter" class="hidden">
     <div class="mrow">
-      <span class="mlabel" id="mLabel"><span class="old">防災力</span><span class="new">知っている力</span></span>
+      <span class="mlabel" id="mLabel"><span class="old">防災力</span><span class="new">頭の中の備え</span></span>
       <span class="mpct" id="mPct">0%</span>
     </div>
     <div class="bar"><i id="mBar"></i></div>
@@ -549,7 +549,7 @@
       '<div class="list"><div class="lh">あなたの家（'+(n===5?'5人以上':n+'人')+'）</div><ul>';
     st.answers.forEach(function(a){ h+='<li class="'+(a.ok?'':'yet')+'"><span>'+a.q.label+'</span><span>'+a.text+'</span></li>'; });
     h+='<li class="neutral"><span>隣の人に水を</span><span>'+st.dilemma+'</span></li></ul></div>';
-    h+='<p class="closing" id="cl" style="opacity:0;transition:opacity .6s ease">クイズの防災力は、'+st.pct+'%。<br>でもそれは、知っている力だった。<br>家の備えは、家の中で確かめた分だけ。<br><br><span class="hl">'+lastQuestion()+'</span></p>'+
+    h+='<p class="closing" id="cl" style="opacity:0;transition:opacity .6s ease">クイズの防災力は、'+st.pct+'%。<br>でもそれは、頭の中の備えだった。<br>家の備えは、家の中で確かめた分だけ。<br><br><span class="hl">'+lastQuestion()+'</span></p>'+
       '<div id="endshare" style="opacity:0;transition:opacity .6s ease">'+shareBlock()+'</div><button class="next" id="again" style="opacity:0;transition:opacity .6s ease">もう一度</button><button class="srcbtn" type="button">出典一覧</button></section>';
     show(h);
     setTimeout(function(){ document.getElementById("mLabel").classList.add("struck"); },400);
