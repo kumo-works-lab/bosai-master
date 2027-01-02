@@ -187,6 +187,7 @@
   .ans.bi.on{background:var(--yellow)}
   .ans.bi:disabled{opacity:.4}
   .ans.bi .cost{flex-shrink:0;font-size:12.5px}
+  .ans.bi .star{color:#c0533f;margin-right:3px}
   .ans.bi .fit{font-weight:400;color:var(--mute);font-size:11px}
   .next:disabled{opacity:.4}
   body.bgtm #meter{display:none}
@@ -216,13 +217,13 @@
   function nums(n,mult,c){ var o=mult.map(function(m){return m*n;}); return o; }
   var TOPICS=[
     {id:"水", vars:[
-      function(n,who){ var c=9*n; return {kind:"count", q:who+"。飲み水と料理の水を3日分そなえるなら、何リットル？", opts:[3*n,6*n,9*n,12*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×3日＝"+c+"リットル（農林水産省）。", more:"数え方は、3リットル×人数×日数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; },
-      function(n,who){ var c=21*n; return {kind:"count", q:who+"。飲み水と料理の水を1週間分そなえるなら、何リットル？", opts:[7*n,14*n,21*n,28*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×7日＝"+c+"リットル。", more:"数え方は、3リットル×人数×日数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; },
-      function(n,who){ var c=Math.ceil(4.5*n); return {kind:"count", q:who+"。飲み水と料理の水3日分を、2Lのペットボトルで用意すると何本？（端数は切り上げ）", opts:[Math.ceil(1.5*n),3*n,c,9*n].map(function(x){return x+"本";}), a:2, note:"3リットル×"+n+"人×3日＝"+(9*n)+"リットル。2Lで割ると"+c+"本（農林水産省の目安から計算）。", more:"湯せんや食器洗いの水は、これとは別に必要になる。", line:"飲み水は1人1日3L"}; }
+      function(n,who){ var c=9*n; return {kind:"count", hint:"数え方：1人1日3リットル × 人数 × 日数。", q:who+"。飲み水と料理の水を3日分そなえるなら、何リットル？", opts:[3*n,6*n,9*n,12*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×3日＝"+c+"リットル（農林水産省）。", more:"数え方は、3リットル×人数×日数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; },
+      function(n,who){ var c=21*n; return {kind:"count", hint:"数え方：1人1日3リットル × 人数 × 日数。", q:who+"。飲み水と料理の水を1週間分そなえるなら、何リットル？", opts:[7*n,14*n,21*n,28*n].map(function(x){return x+"リットル";}), a:2, note:"1人1日3リットル×"+n+"人×7日＝"+c+"リットル。", more:"数え方は、3リットル×人数×日数。ふだん飲む水を多めに買い、使ったら買い足すやり方もある。", line:"飲み水は1人1日3L"}; },
+      function(n,who){ var c=Math.ceil(4.5*n); return {kind:"count", hint:"数え方：1人1日3リットル × 人数 × 3日を出して、2リットルで割る。", q:who+"。飲み水と料理の水3日分を、2Lのペットボトルで用意すると何本？（端数は切り上げ）", opts:[Math.ceil(1.5*n),3*n,c,9*n].map(function(x){return x+"本";}), a:2, note:"3リットル×"+n+"人×3日＝"+(9*n)+"リットル。2Lで割ると"+c+"本（農林水産省の目安から計算）。", more:"湯せんや食器洗いの水は、これとは別に必要になる。", line:"飲み水は1人1日3L"}; }
     ]},
     {id:"トイレ", vars:[
-      function(n,who){ return {kind:"count", q:who+"。断水が3日続くと、携帯トイレはおよそ何回分いる？", opts:[6*n,9*n,15*n,30*n].map(function(x){return x+"回分";}), a:2, note:"大人は1日5回くらい。5回×"+n+"人×3日＝"+(15*n)+"回分。", more:"断水すると、トイレは流せない。トイレを気にして水分や食事を控えると、脱水などで体調をくずすおそれがある。", line:"トイレは1人1日5回"}; },
-      function(n,who){ return {kind:"count", q:who+"。経済産業省がすすめる災害用トイレの備え（1週間分）は、何回分？", opts:[7*n,14*n,21*n,35*n].map(function(x){return x+"回分";}), a:3, note:"1人1週間35回分×"+n+"人＝"+(35*n)+"回分。", more:"断水すると、トイレは流せない。トイレを気にして水分や食事を控えると、脱水などで体調をくずすおそれがある。", line:"トイレは1人1週間35回分"}; },
+      function(n,who){ return {kind:"count", hint:"数え方：1人1日の回数 × 人数 × 日数。大人は1日5回くらい。", q:who+"。断水が3日続くと、携帯トイレはおよそ何回分いる？", opts:[6*n,9*n,15*n,30*n].map(function(x){return x+"回分";}), a:2, note:"大人は1日5回くらい。5回×"+n+"人×3日＝"+(15*n)+"回分。", more:"断水すると、トイレは流せない。トイレを気にして水分や食事を控えると、脱水などで体調をくずすおそれがある。", line:"トイレは1人1日5回"}; },
+      function(n,who){ return {kind:"count", hint:"数え方：1人1日5回 × 人数 × 7日。", q:who+"。経済産業省がすすめる災害用トイレの備え（1週間分）は、何回分？", opts:[7*n,14*n,21*n,35*n].map(function(x){return x+"回分";}), a:3, note:"1人1週間35回分×"+n+"人＝"+(35*n)+"回分。", more:"断水すると、トイレは流せない。トイレを気にして水分や食事を控えると、脱水などで体調をくずすおそれがある。", line:"トイレは1人1週間35回分"}; },
       function(){ return {q:"災害用トイレの数を考えるとき、1人1日何回を目安にする？", opts:["2回","3回","5回","8回"], a:2, note:"1日5回が目安。1週間なら35回分になる（経済産業省）。", more:"トイレに行けないと、水分や食事を控えてしまい、体調をくずしやすい。", line:"トイレは1人1日5回"}; }
     ]},
     {id:"食", vars:[
@@ -334,7 +335,7 @@
     show('<section class="start">'+
       '<svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true"><rect x="10" y="30" width="100" height="26" rx="13" fill="#fff" stroke="'+N+'" stroke-width="4"/><rect x="14" y="34" width="62" height="18" rx="9" fill="'+Y+'"/><text x="44" y="84" font-size="26" font-weight="900" fill="'+N+'" font-family="sans-serif">？？</text></svg>'+
       '<h1>防災<span class="q">？？</span>マスター</h1>'+
-      '<p class="lead">あなたの家に合わせた防災クイズ。<br>はじめに質問3つ、クイズは10〜12問。<br>そのあと、家の備えの場面があります。<br>7割に届かなくても、解き直して先へ進めます。</p>'+
+      '<p class="lead">あなたの家に合わせた防災クイズ。<br>はじめに質問3つ、クイズは10〜12問。<br>7割に届かなくても、解き直して先へ進めます。</p>'+
       '<button class="next" id="go">はじめる</button>'+
       '<p class="note">音が鳴ります（右上のスピーカーで消せます）</p></section>');
     document.getElementById("go").onclick=function(){ reset(false); renderProfile(0); };
@@ -369,16 +370,16 @@
     var n=st.prof.people, who=(n===1?"あなたは一人暮らし":"あなたの家は"+(n===5?"5人以上（5人で計算）":n+"人")), list=[];
     st.lines={}; for(var k in DEFAULT_LINES) st.lines[k]=DEFAULT_LINES[k];
     var drop=-1; if(st.prof.snow==="snow"){ var cand=[]; TOPICS.forEach(function(t,i){ if(t.id!=="水"&&t.id!=="トイレ") cand.push(i); }); drop=pick(cand); }
-    TOPICS.forEach(function(t,i){ if(i===drop) return; var q=pick(t.vars)(n,who); st.lines[q.set||t.id]=q.line; list.push(q); });
+    TOPICS.forEach(function(t,i){ if(i===drop) return; var f=pick(t.vars), q=f(n,who); q.gen=f; st.lines[q.set||t.id]=q.line; list.push(q); });
     var hs=BY_HOUSE[st.prof.house].slice(); for(var h=hs.length-1;h>0;h--){var hr=Math.floor(Math.random()*(h+1)),ht=hs[h];hs[h]=hs[hr];hs[hr]=ht;}
     hs.slice(0,2).forEach(function(q){ list.push(typeof q==="function"?q():q); });
     if(st.prof.snow==="snow") BY_SNOW.snow.forEach(function(q){ list.push(q); }); else list.push(pick(BY_SNOW[st.prof.snow]));
     var used={}; list.forEach(function(q){ used[q.q]=1; });
-    var pool=[]; TOPICS.forEach(function(t){ t.vars.forEach(function(f){ var q=f(n,who); if(!used[q.q]) pool.push(q); }); });
+    var pool=[]; TOPICS.forEach(function(t){ t.vars.forEach(function(f){ var q=f(n,who); q.gen=f; if(!used[q.q]) pool.push(q); }); });
     var extra=Math.floor(Math.random()*3); for(var e=0;e<extra&&pool.length;e++){ list.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
     for(var j=list.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=list[j];list[j]=list[r];list[r]=t;}
     list=list.map(function(q){ var idx=q.opts.map(function(_,i){return i;}); for(var j=idx.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=idx[j];idx[j]=idx[r];idx[r]=t;}
-      return {q:q.q, kind:q.kind||"know", note:q.note, more:q.more, opts:idx.map(function(i){return q.opts[i];}), a:idx.indexOf(q.a)}; });
+      return {q:q.q, kind:q.kind||"know", hint:q.hint, gen:q.gen, note:q.note, more:q.more, opts:idx.map(function(i){return q.opts[i];}), a:idx.indexOf(q.a)}; });
     var W={count:3,judge:2,know:1}, sum=0; list.forEach(function(q){ sum+=W[q.kind]; });
     var fl=0; list.forEach(function(q){ var x=W[q.kind]*100/sum; q.pts=Math.floor(x); q.rem=x-q.pts; fl+=q.pts; });
     list.slice().sort(function(a,b){return b.rem-a.rem;}).slice(0,100-fl).forEach(function(q){ q.pts++; });
@@ -386,6 +387,12 @@
     $meter.classList.remove("hidden"); setMeter(false); renderQuiz();
   }
 
+  function hintFor(q){
+    if(q.hint) return q.hint;
+    var m=(q.note||"").match(/（([^）]*)）/g);
+    if(m) return "確かめ方："+m[m.length-1].replace(/[（）]/g,"")+"のページに書いてあります（最後の出典一覧から開けます）。";
+    return "確かめ方：最後の出典一覧から、元のページを開けます。";
+  }
   function renderQuiz(){
     var q=st.quiz[st.qi];
     var h='<div class="progress">'+(st.qi+1)+'問目 / 全'+st.quiz.length+'問</div><div class="qcard"><div class="qt">'+q.q+'</div><div class="answers">';
@@ -395,14 +402,13 @@
     each(".ans",function(b){ b.onclick=function(){
       var qr=document.getElementById("qr"); if(qr.getAttribute("data-done")) return; qr.setAttribute("data-done","1");
       var ok=(+b.getAttribute("data-k")===q.a);
-      Array.prototype.forEach.call(btns,function(x){ x.disabled=true; x.classList.add(+x.getAttribute("data-k")===q.a?"ok":"ng"); });
-      if(!ok){ b.classList.remove("ng"); b.classList.add("mine"); b.innerHTML='<span class="mtag">あなたの答え</span>'+b.innerHTML; }
-      Array.prototype.forEach.call(btns,function(x){ if(!x.classList.contains("ok") && !x.classList.contains("mine")) x.classList.add("hide"); });
-      each(".ans.ok",function(x){ x.innerHTML='<span class="mtag oktag">正解</span>'+x.innerHTML; });
+      Array.prototype.forEach.call(btns,function(x){ x.disabled=true; if(x!==b) x.classList.add("hide"); });
+      if(ok){ b.classList.add("ok"); b.innerHTML='<span class="mtag oktag">正解</span>'+b.innerHTML; }
+      else { b.classList.add("mine"); b.innerHTML='<span class="mtag">あなたの答え</span>'+b.innerHTML; }
       if(ok){ st.right++; st.got[st.qi]=1; st.pct+=q.pts; setMeter(true); confetti(14); fanfare(false); }
       else { st.wrong.push({idx:st.qi, q:q.q, mine:q.opts[+b.getAttribute("data-k")], ans:q.opts[q.a], note:q.note, more:q.more}); }
       var last=(st.qi===st.quiz.length-1);
-      qr.innerHTML=(ok?'<p class="gain">正解！ +'+q.pts+'%<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>':'<p class="gain" style="color:#c0533f">ざんねん。<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>')+
+      qr.innerHTML=(ok?'<p class="gain">正解！ +'+q.pts+'%<small>'+q.note+'</small></p><p class="more">'+(q.more||'')+'</p>':'<p class="gain" style="color:#c0533f">ざんねん。<small>この問題は、クイズの最後にもう一度出ます。正解は、そのときに。</small></p><p class="more">'+hintFor(q)+'</p>')+
         '<button class="next" id="nx">'+(last?'結果を見る':'次の問題')+'</button>';
       document.getElementById("nx").onclick=function(){ if(last) renderResult(); else { st.qi++; renderQuiz(); } };
     };});
@@ -450,9 +456,9 @@
   }
   function renderResult(retried){
     var p=st.pct, h;
-    if(p<70 && !retried){
-      h='<div class="over"><div class="c1">最低限の確認まで、あと少し</div><div class="c2">防災力 '+p+'%<br>称号：<b>'+titleFor(p)+'</b></div></div>'+
-        '<p class="hint">まちがえた問題を、もう一度解いてみましょう。解き直した分は%には入らず、「確認済み」として数えます。</p>'+
+    if(st.wrong.length && !retried){
+      h='<div class="'+(p<70?'over':'clear')+'"><div class="c1">'+(p<70?'最低限の確認まで、あと少し':'最低限の確認、できました')+'</div><div class="c2">防災力 '+p+'%<br>称号：<b>'+titleFor(p)+'</b></div></div>'+
+        '<p class="hint">まちがえた問題を、もう一度解いてみましょう。正解と解説は、答えたあとに出します。解き直した分は%には入らず、「確認済み」として数えます。</p>'+
         '<button class="next" id="rt">解き直す</button>';
       show(h); st.rq=st.wrong.slice(); st.ri=0;
       document.getElementById("rt").onclick=function(){ renderRetry(); };
@@ -462,17 +468,21 @@
     h='<div class="clear"><div class="c1">'+(p>=70?'最低限の確認、できました':'解き直しました')+'</div><div class="c2">防災力 '+p+'%'+(st.checked?'<br><small>＋解き直しで確認済み '+st.checked+'問</small>':'')+'<br>称号：<b>'+titleFor(p)+'</b></div></div>'+shareBlock()+reviewBlock()+
       '<button class="next" id="nx">次へ</button><button class="sub" id="top">最初から</button>';
     show(h); bindShare(); bindReview();
-    document.getElementById("nx").onclick=renderBudget;
+    document.getElementById("nx").onclick=renderUraStart;
     document.getElementById("top").onclick=function(){ reset(false); renderStart(); };
   }
 
   function renderRetry(){
     if(st.ri>=st.rq.length){ renderResult(true); return; }
-    var w=st.rq[st.ri], q=st.quiz[w.idx];
-    var idx=q.opts.map(function(_,i){return i;}).filter(function(i){ return q.opts[i]!==w.mine; });
+    var w=st.rq[st.ri], q=st.quiz[w.idx], lead='前に選んだ「'+w.mine+'」は、ちがいました。';
+    if(q.kind==="count" && q.gen){
+      var n0=st.prof.people, n2=(n0>=4?n0-1:n0+1), g=q.gen(n2,"もし"+n2+"人の家なら");
+      lead='同じ数え方で、人数を変えて。'; q={q:g.q, opts:g.opts.slice(), a:g.a, note:g.note, more:g.more};
+    }
+    var idx=q.opts.map(function(_,i){return i;}).filter(function(i){ return lead.indexOf("前に選んだ")<0 || q.opts[i]!==w.mine; });
     for(var j=idx.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=idx[j];idx[j]=idx[r];idx[r]=t;}
     var opts=idx.map(function(i){return q.opts[i];}), ans=idx.indexOf(q.a);
-    var h='<div class="progress">解き直し '+(st.ri+1)+' / '+st.rq.length+'</div><div class="qcard"><div class="qn">前に選んだ「'+w.mine+'」は、ちがいました。</div><div class="qt" style="margin-top:6px">'+q.q+'</div><div class="answers">';
+    var h='<div class="progress">解き直し '+(st.ri+1)+' / '+st.rq.length+'</div><div class="qcard"><div class="qn">'+lead+'</div><div class="qt" style="margin-top:6px">'+q.q+'</div><div class="answers">';
     opts.forEach(function(o,k){ h+='<button class="ans" data-k="'+k+'">'+o+'</button>'; });
     show(h+'</div><div id="qr"></div></div>');
     var btns=document.querySelectorAll(".ans");
@@ -489,32 +499,34 @@
 
   /* ---------- 今夜の予算 ---------- */
   function budgetItems(){
-    var pr=st.prof, solo=(pr.people===1);
-    return [
-      {id:"water", type:"buy", label:"水（2L）を3日分、買い足す", money:2, min:0, fit:pr.house==="high"?"停電で断水することがある":""},
-      {id:"toilet", type:"buy", label:"簡易トイレを買う", money:1, min:0, fit:pr.house!=="house"?"排水管を確かめるまで流せない":""},
-      {id:"battery", type:"buy", label:"懐中電灯の電池を買う", money:1, min:0, fit:""},
-      {id:"breaker", type:"check", label:"ブレーカーの場所を確かめる", money:0, min:5, fit:""},
-      {id:"map", type:"check", label:"ハザードマップで家を見る", money:0, min:10, fit:""},
-      {id:"contact", type:"check", label:solo?"連絡する相手と方法を決める":"家族と、連絡方法を決める", money:0, min:10, fit:solo?"一人暮らし":""},
-      {id:"furniture", type:"check", label:"寝る場所の家具の向きを見直す", money:0, min:15, fit:""},
-      {id:"light", type:"check", label:"懐中電灯を、1回つけてみる", money:0, min:5, fit:""}
+    var solo=(st.prof.people===1), yet={};
+    (st.answers||[]).forEach(function(a){ if(a && !a.ok) yet[a.q.label]=a.text; });
+    var items=[
+      {id:"water", type:"買う", label:"水（2L）を買い足す", key:"飲み水"},
+      {id:"food", type:"買う", label:"ふだん食べるものを少し多めに買う", key:"食べ物"},
+      {id:"toilet", type:"買う", label:"簡易トイレを買う", key:"簡易トイレ"},
+      {id:"battery", type:"買う", label:"懐中電灯の電池を買う", key:""},
+      {id:"breaker", type:"確かめる", label:"ブレーカーの場所を確かめる", key:"ブレーカーの場所"},
+      {id:"map", type:"確かめる", label:"ハザードマップで家のあたりを見る", key:"ハザードマップ"},
+      {id:"contact", type:"確かめる", label:solo?"連絡する相手と方法を決める":"家族と、連絡のしかたを決める", key:"はなれたときの連絡"},
+      {id:"evac", type:"確かめる", label:solo?"避難指示が出たときの行き先を決める":"避難指示が出たときの行き先を家族で話す", key:"避難指示が出たら"},
+      {id:"furniture", type:"確かめる", label:"寝る場所の家具の向きを見直す", key:"寝る場所の家具"}
     ];
+    items.forEach(function(it){ it.fit=(it.key && yet[it.key])?"裏モードで「"+yet[it.key]+"」と答えた":""; });
+    return items.filter(function(it){return it.fit;}).concat(items.filter(function(it){return !it.fit;}));
   }
   function renderBudget(){
     document.body.classList.add("bgtm");
-    var items=budgetItems(), sel={}, M=3, T=30;
-    function used(){ var m=0,t=0; items.forEach(function(it){ if(sel[it.id]){ m+=it.money; t+=it.min; } }); return {m:m,t:t}; }
+    var items=budgetItems(), sel={}, MAX=3;
     function draw(){
-      var u=used(), h='<div class="progress">今夜の予算</div><div class="qcard"><div class="qn">この場面に点数はありません</div><div class="qt" style="font-size:16px">今夜使えるのは、お金が少し（●●●）と30分。何を買って、何を確かめる？</div>'+
-        '<p class="peeknote" style="margin:4px 0 0;font-size:11.5px">●はお金のおおよその量（値段は店や商品で変わります）</p>'+
-        '<div class="bgt"><span>お金 '+"●●●".slice(0,M-u.m)+"○○○".slice(0,u.m)+'</span><span>時間 のこり'+(T-u.t)+'分</span></div><div class="answers">';
+      var c=Object.keys(sel).length;
+      var h='<div class="progress">今夜の3つ</div><div class="qcard"><div class="qn">この場面に点数はありません</div><div class="qt" style="font-size:16px">今夜と明日でできることを、3つまで選んでください。</div>'+
+        '<div class="bgt"><span>'+(items.some(function(it){return it.fit;})?'★は、裏モードで「まだ」だったもの':'')+'</span><span>'+c+' / '+MAX+'</span></div><div class="answers">';
       items.forEach(function(it){
-        var on=!!sel[it.id], cost=(it.money?"●".repeat(it.money):it.min+"分");
-        var can=on||((u.m+it.money<=M)&&(u.t+it.min<=T));
-        h+='<button class="ans bi'+(on?' on':'')+'" data-id="'+it.id+'"'+(can?'':' disabled')+'><span>'+it.label+(it.fit?'<br><small class="fit">あなたの家向き：'+it.fit+'</small>':'')+'</span><span class="cost">'+cost+'</span></button>';
+        var on=!!sel[it.id], can=on||c<MAX;
+        h+='<button class="ans bi'+(on?' on':'')+'" data-id="'+it.id+'"'+(can?'':' disabled')+'><span>'+(it.fit?'<b class="star">★</b>':'')+it.label+'</span><span class="cost">'+it.type+'</span></button>';
       });
-      h+='</div><button class="next" id="bd"'+(Object.keys(sel).length?'':' disabled')+'>これで決める</button></div>';
+      h+='</div><button class="next" id="bd"'+(c?'':' disabled')+'>これで決める</button></div>';
       show(h);
       each(".bi",function(b){ b.onclick=function(){ var id=b.getAttribute("data-id"); if(sel[id]) delete sel[id]; else sel[id]=1; draw(); }; });
       document.getElementById("bd").onclick=function(){ st.budget=items.filter(function(it){return sel[it.id];}); renderTonight(); };
@@ -522,15 +534,15 @@
     draw();
   }
   function renderTonight(){
-    var h='<div class="progress">今夜の予算</div><div class="qcard"><div class="qt">選んだものの中で、今夜まず1つやるなら？</div><div class="answers">';
+    var h='<div class="progress">今夜の3つ</div><div class="qcard"><div class="qt">選んだものの中で、今夜まず1つやるなら？</div><div class="answers">';
     st.budget.forEach(function(it,k){ h+='<button class="ans" data-k="'+k+'">'+it.label+'</button>'; });
     show(h+'</div></div>');
-    each(".ans",function(b){ b.onclick=function(){ st.tonight=st.budget[+b.getAttribute("data-k")]; renderUraStart(); }; });
+    each(".ans",function(b){ b.onclick=function(){ st.tonight=st.budget[+b.getAttribute("data-k")]; renderEnd(); }; });
   }
 
   /* ---------- 裏モード ---------- */
   function renderUraStart(){
-    document.body.classList.remove("bgtm"); document.body.classList.add("ura"); document.getElementById("mNote").textContent="　家の答えは、この%に入りません";
+    document.body.classList.add("ura"); document.getElementById("mNote").textContent="　家の答えは、この%に入りません";
     show('<div class="ura-start"><div class="ura-tag">裏モード</div><p class="home-intro">ここからは、あなたの家の問題です。<br>答えは、家の中にしかありません。</p>'+
       '<p class="ask" style="font-weight:400;font-size:15px">ここからは点数がつきません。上の%も動きません。<br>ときどき、家の中で体を動かすミッションが出ます。</p>'+
       '<button class="next" id="nx">はじめる</button></div>');
@@ -614,7 +626,7 @@
       st.dilemma=(b.getAttribute("data-k")==="0")?"分ける":"分けない";
       each(".ans",function(x){ x.disabled=true; if(x!==b) x.classList.add("ng"); });
       dr.innerHTML='<p class="peeknote" style="font-size:15px;color:#26314a;margin-top:14px">分ける人も、分けない人もいる。<br>家の水があと何本あるかで、答えは変わるかもしれない。</p><button class="next" id="nx">次へ</button>';
-      document.getElementById("nx").onclick=renderEnd;
+      document.getElementById("nx").onclick=renderBudget;
     };});
   }
 
@@ -625,6 +637,7 @@
   }
 
   function renderEnd(){
+    document.body.classList.remove("bgtm");
     var n=st.prof.people;
     var h='<section class="reveal"><div class="list"><ul>'+
       '<li><span>防災クイズ</span><span>防災力 '+st.pct+'%'+(st.checked?'<br><small>＋確認済み '+st.checked+'問</small>':'')+'</span></li></ul></div>'+
